@@ -1,0 +1,83 @@
+[![Português](https://img.shields.io/badge/Ler_em-Português-009C3B?style=flat)](README.md)
+
+# 🐶 Evaristo's Adventures - Around the World
+
+![Evaristo running through Brazil](docs/img/02-brasil.jpg)
+
+## Context
+
+A browser game for children aged 10 and up. Evaristo, a black pug with a backpack and a yellow scarf, travels through **Brazil, Angola, Egypt, Japan and the Moon**, collects bones, earns passport stamps and learns a fun fact about each place. At the end, the child gets a **Little Explorer Certificate** as a PDF. The game itself is in Brazilian Portuguese.
+
+- **Technologies:** HTML, CSS, JavaScript, Canvas 2D and Web Audio. A single file, no libraries and no external images: every drawing and sound is made in code.
+- **Privacy:** no ads, purchases, sign-up or data collection. The name typed on the certificate stays on the device.
+- **Evaristo's Instagram:** [@evaristo_pug](https://instagram.com/evaristo_pug)
+
+## Try it online
+
+▶️ **[Play in the browser](https://dimueno.github.io/aventuras-do-evaristo/)** (desktop, tablet and phone)
+
+## How to use
+
+Nothing to install: open the link above. To play offline, download `index.html` and double-click it.
+
+### 1. Pick a level and start
+
+Fácil (easy), Médio (medium) or Difícil (hard). Harder levels have longer stages, more obstacles and a guardian that sleeps for less time.
+
+![Start screen with the levels](docs/img/01-inicio.jpg)
+
+### 2. Collect 5 bones
+
+Walk, jump and avoid rocks, puddles and little critters. Yellow arrows point to the remaining bones.
+
+| Action | Keyboard | Phone and tablet |
+|---|---|---|
+| Walk left | ← or A | ⬅ button |
+| Walk right | → or D | ➡ button |
+| Jump | Space, ↑ or W | PULAR button |
+| Sound on/off | M | Som button |
+| Start and continue | Enter | tap the on-screen button |
+
+Evaristo has **5 lives**. Each bump costs one, and hearts along the way give it back. With no lives left, the stage restarts.
+
+### 3. Get past the guardian
+
+A big guardian waits at the end of each place. Wait for **"PULE! 💤"** (jump!) and leap over it.
+
+![Giant alligator blocking the way](docs/img/03-grandalhao.jpg)
+
+### 4. Earn the stamp
+
+![Passport stamp and fun fact](docs/img/04-carimbo.jpg)
+
+### 5. Fly to the Moon
+
+Gravity is low up there, so jumps go much higher.
+
+![Moon stage](docs/img/05-lua.jpg)
+
+### 6. Download the certificate
+
+![Little Explorer Certificate](docs/img/06-certificado.jpg)
+
+### On a phone
+
+<img src="docs/img/07-celular.jpg" alt="Game on a phone screen" width="300">
+
+## Known limits
+
+- Progress is not saved: closing or reloading the page restarts the journey.
+- Tested in a desktop browser, with simulated phone and tablet screens.
+
+## Developer
+
+Developed by **Fernando Cruz**.
+
+### Developer contact
+[![WhatsApp](https://img.shields.io/badge/WhatsApp-25D366?style=flat&logo=whatsapp&logoColor=white)](https://wa.me/5531999791000)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-0A66C2?style=flat&logo=linkedin&logoColor=white)](https://linkedin.com/in/nanndocruz)
+[![Gmail](https://img.shields.io/badge/Gmail-EA4335?style=flat&logo=gmail&logoColor=white)](mailto:fernandocruzreis@gmail.com)
+[![GitHub](https://img.shields.io/badge/GitHub-181717?style=flat&logo=github&logoColor=white)](https://github.com/Dimueno)
+
+---
+© 2026 Fernando Cruz · [GitHub](https://github.com/Dimueno)
