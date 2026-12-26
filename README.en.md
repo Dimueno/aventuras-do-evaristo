@@ -20,6 +20,12 @@ A browser game for children aged 10 and up. Evaristo, a black pug with a backpac
 
 Nothing to install: open the link above. To play offline, download `index.html` and double-click it.
 
+### First time? Play the tutorial
+
+A short stage teaches, step by step, how to walk, jump, collect bones and hearts and get past the guardian. You lose no lives, and you can skip it at any time.
+
+![Tutorial stage](docs/img/08-treino.jpg)
+
 ### 1. Pick a level and start
 
 Fácil (easy), Médio (medium) or Difícil (hard). Harder levels have longer stages, more obstacles and a guardian that sleeps for less time.
@@ -36,6 +42,7 @@ Walk, jump and avoid rocks, puddles and little critters. Yellow arrows point to 
 | Walk right | → or D | ➡ button |
 | Jump | Space, ↑ or W | PULAR button |
 | Sound on/off | M | Som button |
+| Play the tutorial | T | Treinar button |
 | Start and continue | Enter | tap the on-screen button |
 
 Evaristo has **5 lives**. Each bump costs one, and hearts along the way give it back. With no lives left, the stage restarts.

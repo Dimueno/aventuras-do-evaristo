@@ -20,6 +20,12 @@ Jogo de navegador para crianças a partir de 10 anos. Evaristo, um pug preto com
 
 Não precisa instalar nada: abra o link acima. Para jogar sem internet, baixe o `index.html` e dê dois cliques.
 
+### Primeira vez? Faça o treino
+
+Uma fase curtinha ensina, passo a passo, a andar, pular, pegar ossinhos e corações e passar pelo grandalhão. Não tira vidas, e dá para pular o treino quando quiser.
+
+![Fase de treino](docs/img/08-treino.jpg)
+
 ### 1. Escolha o nível e comece
 
 Fácil, Médio ou Difícil. Quanto mais difícil, maiores as fases, mais obstáculos e menos tempo de sono do grandalhão.
@@ -36,6 +42,7 @@ Ande, pule e desvie de pedras, poças e bichinhos. As setas amarelas mostram ond
 | Andar para a direita | → ou D | botão ➡ |
 | Pular | Espaço, ↑ ou W | botão PULAR |
 | Ligar ou desligar o som | M | botão Som |
+| Fazer o treino | T | botão Treinar |
 | Começar e continuar | Enter | toque no botão da tela |
 
 O Evaristo tem **5 vidas**. Cada tropeço tira uma, e os corações pelo caminho devolvem. Sem vidas, a fase recomeça.
