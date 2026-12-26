@@ -1005,24 +1005,36 @@ function loadLevel(n) {
   dog = { x: 120, h: 0, vh: 0, dir: 1, stun: 0, safe: 0, walking: false };
   const places = [.13, .34, .57, .78].map(f => Math.round(bx * f)).concat(WORLD - 190);
   bones = places.map((x, i) => ({ x, h: L.heights[i], got: false }));
-  // pedras e poças espalhadas, sem ficar em cima de um ossinho
-  // na Lua o pulo é muito longo: menos obstáculos, para haver onde pousar
-  const moon = L.gravity < 1000;
-  const nRocks = moon ? Math.round(D.rocks * .55) : D.rocks;
-  const nMovers = moon ? Math.floor(D.movers * .45) : D.movers;
-  obstacles = [];
-  for (let i = 0; i < nRocks; i++) {
-    let x = 520 + (bx - 1100) * (i + .5) / nRocks;
-    if (places.some(p => Math.abs(p - x) < 110)) x += 150;
-    obstacles.push({ x, type: L.kinds[i % L.kinds.length] });
-  }
-  movers = [];
-  for (let i = 0; i < nMovers; i++) movers.push({ home: 700 + (bx - 1400) * (i + .8) / (nMovers + .6), x: 0, phase: i * 2 });
-  movers.forEach(m => m.x = m.home);
   lives = MAX_LIVES;
+  const moon = L.gravity < 1000;   // na Lua o pulo é muito longo: precisa de mais espaço
   hearts = [];
-  for (let i = 0; i < D.hearts; i++) hearts.push({
-    x: Math.round(900 + (bx - 1400) * (i + .7) / D.hearts), h: i % 2 ? (L.gravity < 1000 ? 250 : 170) : 45, got: false });
+  for (let i = 0; i < D.hearts; i++) {
+    let x = Math.round(900 + (bx - 1400) * (i + .7) / D.hearts);
+    while (places.some(p => Math.abs(p - x) < 180)) x += 40;
+    hearts.push({ x, h: i % 2 ? (moon ? 250 : 170) : 45, got: false });
+  }
+  // perigos só entram onde sobra espaço livre em volta de ossinhos e corações
+  const itens = places.concat(hearts.map(q => q.x));
+  const longe = (x, lista, folga) => lista.every(p => Math.abs(p - x) >= folga);
+  const encaixa = (ideal, ok) => {
+    for (let d = 0; d <= 1200; d += 10) for (const x of [ideal + d, ideal - d]) if (ok(x)) return x;
+    return null;
+  };
+  movers = [];
+  const nMovers = moon ? Math.floor(D.movers * .45) : D.movers;
+  for (let i = 0; i < nMovers; i++) {
+    const home = encaixa(Math.round(700 + (bx - 1400) * (i + .8) / (nMovers + .6)), x =>
+      x >= 650 && x <= bx - 450 && longe(x, itens, moon ? 330 : 240) && longe(x, movers.map(m => m.home), 300));
+    if (home !== null) movers.push({ home, x: home, phase: i * 2 });
+  }
+  obstacles = [];
+  const nRocks = moon ? Math.round(D.rocks * .55) : D.rocks;
+  for (let i = 0; i < nRocks; i++) {
+    const x = encaixa(Math.round(520 + (bx - 900) * (i + .5) / nRocks), x =>
+      x >= 450 && x <= bx - 350 && longe(x, itens, moon ? 260 : 150) && longe(x, movers.map(m => m.home), 270) &&
+      longe(x, obstacles.map(o => o.x), moon ? 360 : 260));
+    if (x !== null) obstacles.push({ x, type: L.kinds[i % L.kinds.length] });
+  }
   boss = { x: bx, t: 0, open: 1, asleep: false, friend: false, warned: 0 };
   if (training) { // fase curtinha: um item de cada
     WORLD = 2300; boss.x = 1780;
@@ -1048,6 +1060,7 @@ function trainingStep() {
 }
 function startLevel(n, treino) {
   training = !!treino;
+  update.step = "";
   loadLevel(n); closeScreens(); playing = true;
   showTip(n === 4 ? "Na Lua o pulo é bem alto!" : LEVELS[n].name + ": pegue 5 ossinhos!", 3.5);
   updateHud();
@@ -1118,8 +1131,11 @@ function update(dt) {
   }
   for (const q of hearts) {
     // com as 5 vidas cheias o coração fica guardado para depois
-    if (q.got || lives >= MAX_LIVES) continue;
-    if (Math.abs(q.x - (dog.x + dog.dir * 8)) < 55 && Math.abs(q.h - (dog.h + 48)) < 60) {
+    if (q.got) continue;
+    const toca = Math.abs(q.x - (dog.x + dog.dir * 8)) < 55 && Math.abs(q.h - (dog.h + 48)) < 60;
+    if (toca && lives >= MAX_LIVES) {
+      if (tipTime <= 0 && !training) showTip("Vidas cheias! O coração espera por você.", 1.5);
+    } else if (toca) {
       q.got = true; lives++; sfx.heart(); burst(q.x, q.h, "#ff5a7a"); updateHud(); pulo($("hudLives"));
       showTip("Ganhou uma vida! ❤️", 1.2);
     }
@@ -1160,7 +1176,7 @@ function updateBoss(dt, D, L) {
   }
 }
 function loseLife() {
-  if (training || dog.safe > 0) return; // no treino não se perde vida // ainda se recuperando do último tropeço
+  if (training || dog.safe > 0 || winDelay > 0) return; // fase já vencida não se perde // no treino não se perde vida // ainda se recuperando do último tropeço
   dog.safe = 2.2; lives--; updateHud(); pulo($("hudLives"));
   if (lives > 0) return;
   openScreen("scrRetry");
