@@ -33,7 +33,7 @@
   #controls {
     position: absolute; left: 0; right: 0; bottom: 0; display: flex;
     justify-content: space-between; align-items: flex-end; gap: 12px;
-    padding: 10px 14px calc(14px + env(safe-area-inset-bottom));
+    padding: 10px 14px 14px;
     pointer-events: none;
   }
   #controls .pair { display: flex; gap: 14px; }
@@ -57,7 +57,18 @@
   .keys { display: none; margin: 10px auto 0; border-collapse: collapse; font-size: 18px; text-align: left; }
   .keys td { padding: 3px 10px; }
   body.desktop .keys { display: table; }
-  #startArt { max-height: 18vh; width: auto; }
+  #startArt { max-height: 15vh; width: auto; }
+  .insta {
+    display: inline-block; margin-top: 8px; padding: 6px 16px; border: 3px solid #2b1d14; border-radius: 999px;
+    background: linear-gradient(45deg, #c85a00, #c8203c, #a3167a); color: #fff; font-size: 18px; text-decoration: none;
+    box-shadow: 0 4px 0 #2b1d14;
+  }
+  footer {
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 14px;
+    padding: 5px 10px calc(5px + env(safe-area-inset-bottom)); background: #2b1d14; color: #fff8e6; font-size: 14px;
+  }
+  footer a { color: #ffd34d; font-weight: bold; padding: 2px 0; }
+  .insta:focus-visible, footer a:focus-visible { outline: 3px solid #1668d8; outline-offset: 2px; }
   @media (max-height: 850px) {
     #scrStart .card { padding: 10px 16px; }
     #scrStart h1 { font-size: 30px; }
@@ -78,7 +89,7 @@
     width: max-content; max-width: 94%; pointer-events: none; transition: opacity .5s;
   }
   .screen {
-    position: fixed; inset: 0; display: none; overflow: auto; padding: 16px;
+    position: fixed; inset: 0 0 var(--foot, 0px) 0; display: none; overflow: auto; padding: 10px;
     background: rgba(43,29,20,.7); z-index: 5;
   }
   .screen.show { display: flex; }
@@ -127,12 +138,20 @@
       <button type="button" id="btnJump" aria-label="Pular (barra de espaço, seta para cima ou W)"><span>PULAR</span><span class="key">ESPAÇO</span></button>
     </div>
   </div>
+  <footer>
+    <span>Desenvolvido por <b>Fernando Cruz</b></span>
+    <a href="https://wa.me/5531999791000" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+    <a href="https://linkedin.com/in/nanndocruz" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    <a href="mailto:fernandocruzreis@gmail.com">E-mail</a>
+    <a href="https://github.com/Dimueno" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </footer>
 </div>
 
 <div class="screen show" id="scrStart">
   <div class="card">
     <h1>As Aventuras do Evaristo</h1>
     <h2>Volta ao Mundo 🌎</h2>
+    <a class="insta" href="https://www.instagram.com/evaristo_pug/" target="_blank" rel="noopener noreferrer">📸 Siga o Evaristo <b>@evaristo_pug</b></a>
     <canvas id="startArt" width="300" height="190"></canvas>
     <p>Junte <b>5 ossinhos</b> em cada lugar.<br>Ganhe os carimbos do passaporte!</p>
     <p><b>Escolha o nível:</b></p>
@@ -192,7 +211,7 @@
       <button type="button" class="big" id="btnPdf">⬇ Baixar em PDF <span class="key">ENTER</span></button>
       <button type="button" class="big" id="btnAgain">Viajar de novo</button>
     </div>
-    <p class="small">Siga o Evaristo no Instagram: <b>@evaristo_pug</b></p>
+    <p><a class="insta" href="https://www.instagram.com/evaristo_pug/" target="_blank" rel="noopener noreferrer">📸 Siga o Evaristo <b>@evaristo_pug</b></a></p>
   </div>
 </div>
 
@@ -791,6 +810,7 @@ function setupLayout() {
   $("howTo").textContent = d === "desktop"
     ? "Jogue pelo teclado ou clique nos botões:"
     : "Toque em ⬅ ➡ para andar e em PULAR para pular.";
+  document.documentElement.style.setProperty("--foot", document.querySelector("footer").offsetHeight + "px");
   resize();
 }
 addEventListener("resize", setupLayout);
@@ -808,7 +828,7 @@ addEventListener("keydown", e => {
   if (!playing) { // Enter avança as telas; 1, 2 e 3 escolhem o nível
     const n = ["1", "2", "3"].indexOf(e.key);
     if (n >= 0 && $("scrStart").classList.contains("show")) setDiff(n);
-    if ((e.code === "Enter" || e.code === "NumpadEnter") && !e.repeat && e.target.tagName !== "BUTTON") {
+    if ((e.code === "Enter" || e.code === "NumpadEnter") && !e.repeat && e.target.tagName !== "BUTTON" && e.target.tagName !== "A") {
       const b = document.querySelector(".screen.show button.big");
       if (b) { e.preventDefault(); b.click(); }
     }
@@ -1172,23 +1192,39 @@ function drawCertificate(name) {
   text("juntou os ossinhos e ganhou todos os carimbos do passaporte.", M, 665, 34);
   text("Nível " + DIFFS[diff].name, M, 718, 32, "#1f6f8b");
 
-  for (let i = 0; i < 5; i++) drawStamp(c, i, M - 420 + i * 210, 830, 84, true);
+  for (let i = 0; i < 5; i++) drawStamp(c, i, M - 360 + i * 180, 805, 68, true);
 
   // data
   c.textAlign = "center"; c.textBaseline = "middle";
-  text(new Date().toLocaleDateString("pt-BR"), 380, 1020, 36);
-  line(c, 230, 1050, 530, 1050, INK, 3);
-  text("Data", 380, 1085, 28);
+  text(new Date().toLocaleDateString("pt-BR"), 360, 925, 36);
+  line(c, 210, 955, 510, 955, INK, 3);
+  text("Data", 360, 985, 28);
   // mascote
-  drawDog(c, M - 30, 1065, { scale: 1.4, time: 1 });
-  drawBone(c, M + 125, 1035, -.4, 1.2);
+  drawDog(c, M - 30, 990, { scale: 1.15, time: 1 });
+  drawBone(c, M + 100, 965, -.4);
   // assinatura
-  text("Evaristo", 1300, 1010, 56, "#1f3f8b");
-  ell(c, 1440, 1016, 14, 12, INK, 0, 1);
-  for (const [dx, dy] of [[-17, -16], [-5, -24], [10, -23], [21, -12]]) ell(c, 1440 + dx, 1016 + dy, 6, 7, INK, 0, 1);
-  line(c, 1140, 1050, 1500, 1050, INK, 3);
-  text("Pug explorador", 1320, 1080, 28);
-  text("Instagram: @evaristo_pug", 1320, 1115, 28, "#c13584");
+  text("Evaristo", 1300, 918, 56, "#1f3f8b");
+  ell(c, 1440, 924, 14, 12, INK, 0, 1);
+  for (const [dx, dy] of [[-17, -16], [-5, -24], [10, -23], [21, -12]]) ell(c, 1440 + dx, 924 + dy, 6, 7, INK, 0, 1);
+  line(c, 1140, 955, 1500, 955, INK, 3);
+  text("Pug explorador", 1320, 985, 28);
+  instaSeal(c);
+}
+
+// selo do Instagram (a mesma área vira link clicável no PDF)
+const SEAL = { x: 442, y: 1012, w: 800, h: 92 };
+function instaSeal(c) {
+  const { x, y, w, h } = SEAL, M = x + w / 2, cy = y + h / 2;
+  const g = c.createLinearGradient(x, y + h, x + w, y);
+  g.addColorStop(0, "#c85a00"); g.addColorStop(.5, "#c8203c"); g.addColorStop(1, "#8a2390");
+  rrect(c, x, y, w, h, h / 2, g, 5);
+  // ícone de câmera
+  c.strokeStyle = "#fff"; c.lineWidth = 6; c.lineJoin = "round";
+  c.strokeRect(x + 42, cy - 26, 52, 52);
+  c.beginPath(); c.arc(x + 68, cy, 13, 0, 7); c.stroke();
+  c.fillStyle = "#fff"; c.beginPath(); c.arc(x + 83, cy - 15, 5, 0, 7); c.fill();
+  c.textAlign = "center"; c.textBaseline = "middle";
+  c.font = "bold 44px " + FONT; c.fillText("Siga o Evaristo: @evaristo_pug", M + 40, cy + 2, w - 160);
 }
 
 // PDF de uma página com o certificado, criado no próprio aparelho
@@ -1198,16 +1234,19 @@ function makePdf(canvas) {
   const objs = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R /Annots [6 0 R] >>",
     "<< /Type /XObject /Subtype /Image /Width " + canvas.width + " /Height " + canvas.height +
       " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpg.length + " >>\nstream\n" + jpg + "\nendstream",
-    "<< /Length " + draw.length + " >>\nstream\n" + draw + "\nendstream"
+    "<< /Length " + draw.length + " >>\nstream\n" + draw + "\nendstream",
+    "<< /Type /Annot /Subtype /Link /Border [0 0 0] /Rect [" +
+      [SEAL.x / 2, 595 - (SEAL.y + SEAL.h) / 2, (SEAL.x + SEAL.w) / 2, 595 - SEAL.y / 2].join(" ") +
+      "] /A << /S /URI /URI (https://www.instagram.com/evaristo_pug/) >> >>"
   ];
   let pdf = "%PDF-1.4\n";
   const at = objs.map((o, i) => { const pos = pdf.length; pdf += (i + 1) + " 0 obj\n" + o + "\nendobj\n"; return pos; });
   const xref = pdf.length;
-  pdf += "xref\n0 6\n0000000000 65535 f \n" + at.map(p => String(p).padStart(10, "0") + " 00000 n \n").join("") +
-    "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF";
+  pdf += "xref\n0 7\n0000000000 65535 f \n" + at.map(p => String(p).padStart(10, "0") + " 00000 n \n").join("") +
+    "trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF";
   return new Blob([Uint8Array.from(pdf, ch => ch.charCodeAt(0))], { type: "application/pdf" });
 }
 
