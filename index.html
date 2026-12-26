@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>As Aventuras do Evaristo - Volta ao Mundo</title>
+<title>Aventuras do Evaristo Pug</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; overflow: hidden; }
@@ -168,9 +168,43 @@
   .certButtons { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
   .certButtons .big { font-size: 22px; margin-top: 12px; }
   #btnAgain { background: #fff; }
+  #btnGameTrip, #btnGameMemo { display: block; width: 100%; max-width: 380px; margin: 14px auto 0; }
+  #btnGameMemo { background: #8fdcff; }
+  .menuLink { font-size: 18px; padding: 8px 16px; }
+  #menuArt { width: auto; max-height: 20vh; animation: hop 1.6s ease-in-out infinite; }
+  #scrMemory { top: var(--head, 0px); flex-direction: column; align-items: center; padding: 8px; gap: 8px; }
+  #scrMemory .barra {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 14px; flex: none;
+    background: #fff8e6; border: 4px solid #2b1d14; border-radius: 18px; padding: 4px 14px; font-weight: bold; font-size: clamp(16px, 4vw, 24px);
+  }
+  #scrMemory .barra button { font-size: 16px; padding: 3px 10px; box-shadow: 0 3px 0 #2b1d14; }
+  #memGrid { display: grid; gap: 8px; margin: auto; justify-content: center; }
+  .carta { padding: 0; border-radius: 14px; background: #ffd34d; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
+  .carta:active { transform: none; box-shadow: 0 5px 0 #2b1d14; }
+  .carta .verso { font-size: calc(var(--lado) * .5); line-height: 1; }
+  .carta canvas, .carta small { display: none; }
+  .carta canvas { width: 84%; height: auto; }
+  .carta small { font-size: max(11px, calc(var(--lado) * .11)); line-height: 1; white-space: nowrap; }
+  .carta.aberta, .carta.certa { background: #fff; animation: pop .3s; }
+  .carta.aberta .verso, .carta.certa .verso { display: none; }
+  .carta.aberta canvas, .carta.certa canvas, .carta.aberta small, .carta.certa small { display: block; }
+  .carta.certa { background: #d9f7d0; border-color: #1f7a35; }
+  /* menu e memória têm cenário próprio: a Volta ao Mundo não aparece atrás */
+  body[data-zona="menu"] .screen, body[data-zona="memoria"] .screen { background: var(--fundo, #1f6f8b); }
+  body[data-zona="memoria"] header { background: #c9b6ff; }
+  #pixBox { background: #d9f7d0; border: 4px dashed #2b1d14; border-radius: 16px; padding: 8px 12px; margin-top: 12px; }
+  #pixBox[hidden] { display: none; }
+  #pixBox p { font-size: 17px; margin-top: 4px; }
+  #pixQr { width: 190px; max-width: 80%; margin: 6px auto 0; border-radius: 8px; }
+  #pixKey { display: block; font-size: 12px; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
+  #btnPix { font-size: 16px; padding: 5px 12px; margin-top: 6px; }
+  #controls #btnShoot { position: absolute; right: 14px; bottom: calc(100% + 4px); height: 60px; font-size: 18px; background: #ffb3f0; }
+  #controls #btnShoot[hidden] { display: none; }
+  body.tablet #controls #btnShoot { right: 28px; height: 90px; font-size: 26px; }
+  body.desktop #controls #btnShoot { width: 170px; height: 68px; font-size: 20px; }
 </style>
 </head>
-<body>
+<body data-zona="menu">
 <div id="app">
   <header>
     <span id="hudBones" aria-live="polite">🦴 0/5</span>
@@ -187,11 +221,12 @@
         <button type="button" id="btnLeft" aria-label="Andar para a esquerda (seta esquerda ou A)"><svg class="ico " viewBox="0 0 48 48" aria-hidden="true"><path d="M5 24 24 7v10h19v14H24v10Z"/></svg><span class="key">← ou A</span></button>
         <button type="button" id="btnRight" aria-label="Andar para a direita (seta direita ou D)"><svg class="ico " viewBox="0 0 48 48" aria-hidden="true"><path d="M43 24 24 7v10H5v14h19v10Z"/></svg><span class="key">→ ou D</span></button>
       </div>
+      <button type="button" id="btnShoot" aria-label="Atirar osso (tecla X)" hidden><span class="word">🦴 ATIRAR</span><span class="key">X</span></button>
       <button type="button" id="btnJump" aria-label="Pular (barra de espaço, seta para cima ou W)"><svg class="ico up" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5 42 24H32v19H16V24H6Z"/></svg><span class="word">PULAR</span><span class="key">ESPAÇO</span></button>
     </div>
   </div>
   <footer>
-    <span>Desenvolvido por <b>Fernando Cruz</b></span>
+    <span>Versão 2 · Desenvolvido por <b>Fernando Cruz</b></span>
     <a href="https://wa.me/5531999791000" target="_blank" rel="noopener noreferrer">WhatsApp</a>
     <a href="https://linkedin.com/in/nanndocruz" target="_blank" rel="noopener noreferrer">LinkedIn</a>
     <a href="mailto:fernandocruzreis@gmail.com">E-mail</a>
@@ -199,9 +234,47 @@
   </footer>
 </div>
 
-<div class="screen show" id="scrStart">
+<div class="screen show" id="scrMenu">
   <div class="card">
-    <h1>As Aventuras do Evaristo</h1>
+    <h1>Aventuras do Evaristo Pug</h1>
+    <a class="insta" href="https://www.instagram.com/evaristo_pug/" target="_blank" rel="noopener noreferrer">📸 Siga o Evaristo <b>@evaristo_pug</b></a>
+    <canvas id="menuArt" width="300" height="190"></canvas>
+    <p><b>Qual jogo você quer?</b></p>
+    <button type="button" class="big" id="btnGameTrip">✈ Volta ao Mundo <span class="key">1</span></button>
+    <button type="button" class="big" id="btnGameMemo">🧠 Jogo da Memória <span class="key">2</span></button>
+  </div>
+</div>
+
+<div class="screen" id="scrMemStart">
+  <div class="card">
+    <h1>Aventuras do Evaristo Pug</h1>
+    <h2>Jogo da Memória 🧠</h2>
+    <p>Visite as <b>5 paradas</b> da viagem.<br>Ache os pares e ganhe os carimbos!</p>
+    <p><b>Escolha o nível:</b></p>
+    <div class="levels" role="group" aria-label="Nível de dificuldade">
+      <button type="button" data-diff="0" aria-pressed="true">🐶 Fácil <span class="key">1</span></button>
+      <button type="button" data-diff="1" aria-pressed="false">🐕 Médio <span class="key">2</span></button>
+      <button type="button" data-diff="2" aria-pressed="false">🦁 Difícil <span class="key">3</span></button>
+    </div>
+    <p class="small">Fácil: 4 pares · Médio: 6 pares · Difícil: 8 pares</p>
+    <button type="button" class="big" id="btnMemGo">Começar! <span class="key">ENTER</span></button>
+    <p><button type="button" class="menuLink" data-menu>⬅ Menu</button></p>
+  </div>
+</div>
+
+<div class="screen" id="scrMemory">
+  <div class="barra">
+    <span id="memPlace"></span>
+    <span id="memStatus" aria-live="polite"></span>
+    <button type="button" data-menu>⬅ Menu</button>
+  </div>
+  <div id="memGrid"></div>
+</div>
+
+<div class="screen" id="scrStart">
+  <div class="card">
+    <p style="margin:0 0 6px"><button type="button" class="menuLink" data-menu>⬅ Menu</button></p>
+    <h1>Aventuras do Evaristo Pug</h1>
     <h2>Volta ao Mundo 🌎</h2>
     <a class="insta" href="https://www.instagram.com/evaristo_pug/" target="_blank" rel="noopener noreferrer">📸 Siga o Evaristo <b>@evaristo_pug</b></a>
     <canvas id="startArt" width="300" height="190"></canvas>
@@ -214,12 +287,14 @@
       <button type="button" data-diff="2" aria-pressed="false">🦁 Difícil <span class="key">3</span></button>
     </div>
     <p class="small">O Evaristo tem <b>5 vidas ❤️</b>. Pegue corações para recuperar.</p>
+    <p class="small">Coma o <b>superosso ⚡</b> e atire nos obstáculos!</p>
     <p class="small">No fim de cada lugar há um grandalhão.<br>Espere ele dormir e pule por cima!</p>
     <p class="small" id="howTo"></p>
     <table class="keys">
       <tr><td>Andar para a esquerda</td><td><span class="key">← ou A</span></td></tr>
       <tr><td>Andar para a direita</td><td><span class="key">→ ou D</span></td></tr>
       <tr><td>Pular</td><td><span class="key">ESPAÇO, ↑ ou W</span></td></tr>
+      <tr><td>Atirar osso (com o superosso)</td><td><span class="key">X</span></td></tr>
       <tr><td>Ligar ou desligar o som</td><td><span class="key">M</span></td></tr>
       <tr><td>Fazer o treino</td><td><span class="key">T</span></td></tr>
       <tr><td>Começar e continuar</td><td><span class="key">ENTER</span></td></tr>
@@ -276,7 +351,7 @@
 
 <div class="screen" id="scrName">
   <form class="card" id="nameForm" autocomplete="off">
-    <h2>Você deu a volta ao mundo! 🎉</h2>
+    <h2 id="nameTitle">Você deu a volta ao mundo! 🎉</h2>
     <p>Qual é o seu nome?</p>
     <input type="text" id="nameInput" maxlength="30" autocomplete="off" aria-label="Seu nome">
     <p class="small">Seu nome fica só neste aparelho. Nada é guardado nem enviado.</p>
@@ -291,6 +366,14 @@
     <div class="certButtons">
       <button type="button" class="big" id="btnPdf">⬇ Baixar em PDF <span class="key">ENTER</span></button>
       <button type="button" class="big" id="btnAgain">Viajar de novo</button>
+    </div>
+    <div id="pixBox" hidden>
+      <b>💛 Ajude o Evaristo com um PIX</b>
+      <p>Doação é opcional e só com um adulto.</p>
+      <canvas id="pixQr" width="456" height="456" role="img" aria-label="QR Code PIX para doação"></canvas>
+      <p>Aponte a câmera do app do banco.<br>Recebedor: <b>Fernando da Cruz Reis</b></p>
+      <span id="pixKey"></span>
+      <button type="button" id="btnPix">📋 Copiar código PIX</button>
     </div>
     <p><a class="insta" href="https://www.instagram.com/evaristo_pug/" target="_blank" rel="noopener noreferrer">📸 Siga o Evaristo <b>@evaristo_pug</b></a></p>
   </div>
@@ -419,45 +502,160 @@ function drawDog(c, x, y, o) {
   // patas da frente
   limb(c, [[-12, -22], [-12 + walk * 10 - air, -7]], FUR, 12);
   limb(c, [[24, -24], [26 - walk * 10 + air, -7]], FUR, 12);
-  // cabeça
-  const hy = -68 - bob;
-  ell(c, 24, hy, 29, 27, FUR);
-  // lenço amarelo
-  poly(c, [[2, hy + 18], [46, hy + 18], [28, hy + 45]], "#ffd21f");
-  rrect(c, 2, hy + 14, 44, 9, 4, "#ffd21f", 3);
-  // orelhas
-  const flap = o.air ? -6 : walk * 3;
-  poly(c, [[3, hy - 20], [-10, hy - 8 + flap], [2, hy + 3 + flap], [13, hy - 22]], FUR2);
-  poly(c, [[38, hy - 23], [55, hy - 16 + flap], [50, hy - 1 + flap], [46, hy - 16]], FUR2);
-  // rugas
-  c.beginPath(); c.arc(30, hy - 12, 9, Math.PI * 1.15, Math.PI * 1.85);
-  c.strokeStyle = "#6d6b78"; c.lineWidth = 3; c.stroke();
-  // focinho
-  ell(c, 36, hy + 9, 17, 12, FUR2, 0, 3);
-  // olhos
-  const blink = !o.dizzy && (t % 3.5) > 3.36;
-  for (const ex of [18, 43]) {
-    if (blink) line(c, ex - 6, hy - 4, ex + 6, hy - 4, "#fff", 3);
-    else if (o.dizzy) {
-      ell(c, ex, hy - 4, 7.5, 7.5, "#fff", 0, 2.5);
-      line(c, ex - 3, hy - 7, ex + 3, hy - 1, INK, 2.5); line(c, ex + 3, hy - 7, ex - 3, hy - 1, INK, 2.5);
-    } else {
-      ell(c, ex, hy - 4, 7.5, 8.5, "#fff", 0, 2.5);
-      c.fillStyle = "#3a1f0d"; c.beginPath(); c.arc(ex + 1.5, hy - 3, 5, 0, 7); c.fill();
-      c.fillStyle = "#fff"; c.beginPath(); c.arc(ex + 3, hy - 6, 2, 0, 7); c.fill();
+  // cabeça redonda e grande, como a do Evaristo de verdade
+  const hy = -70 - bob;
+  const curva = (pts, cor, w) => { // linha suave: ponto, controle, ponto
+    c.beginPath(); c.moveTo(pts[0], pts[1]); c.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]);
+    c.lineCap = "round"; c.strokeStyle = cor; c.lineWidth = w; c.stroke();
+  };
+  const bola = (px, py, rx, ry, cor, giro) => { // mancha sem contorno
+    c.beginPath(); c.ellipse(px, py, rx, ry, giro || 0, 0, 7); c.fillStyle = cor; c.fill();
+  };
+  const olhar = o.look !== undefined ? o.look : o.walking || o.air ? 1 : 0;
+  const piscando = !o.dizzy && (t % 3.5) > 3.36;
+  if (olhar > .5) { // andando: rosto virado, olhando só para a frente
+    const passo = o.walking ? walk * 1.5 : 0;
+    c.save();
+    c.translate(26, 0); c.scale(.8 + .4 * Math.min(.5, olhar - .5), 1); c.translate(-26, 0); // virada rápida
+    // cabeça de pug de lado: testa redonda, cara achatada e queixo fofo
+    const cabeca = () => {
+      c.beginPath(); c.moveTo(8, hy + 20);
+      c.bezierCurveTo(-12, hy + 6, -9, hy - 31, 24, hy - 31);
+      c.bezierCurveTo(45, hy - 32, 57, hy - 23, 57, hy - 10);
+      c.quadraticCurveTo(57, hy - 5, 61, hy - 5);
+      c.bezierCurveTo(68, hy - 5, 70, hy + 1, 69, hy + 8);
+      c.bezierCurveTo(69, hy + 18, 62, hy + 22, 53, hy + 22);
+      c.bezierCurveTo(48, hy + 32, 26, hy + 33, 8, hy + 20);
+      c.closePath();
+    };
+    cabeca(); c.fillStyle = FUR; c.fill();
+    c.save(); cabeca(); c.clip(); // focinho escuro sem sair da cabeça
+    bola(61, hy + 10, 20, 17, FUR2);
+    bola(52, hy + 27, 14, 6, "#8d8994", -.15);
+    bola(20, hy - 19, 13, 6, "rgba(255,255,255,.09)", -.3);
+    c.restore();
+    cabeca(); c.lineWidth = 4; c.strokeStyle = INK; c.lineJoin = "round"; c.stroke();
+    // o linguão, pendurado na frente
+    if (!o.dizzy) {
+      c.beginPath(); c.moveTo(51, hy + 17);
+      c.quadraticCurveTo(52, hy + 33 + passo, 62, hy + 33 + passo);
+      c.quadraticCurveTo(73, hy + 31 + passo, 68, hy + 17);
+      c.quadraticCurveTo(60, hy + 19, 51, hy + 17);
+      shape(c, "#ff7d93", 2.5);
+      curva([60, hy + 20, 62, hy + 24, 62, hy + 29 + passo], "#d9546e", 1.8);
     }
+    // boca sorrindo até a bochecha
+    curva([68, hy + 14, 56, hy + 22, 43, hy + 12], "#0c0b0f", 2.8);
+    curva([42, hy + 8, 40, hy + 13, 46, hy + 15], "#0c0b0f", 2);
+    // um olhão olhando para onde vai
+    const ex = 43, ey = hy - 8;
+    if (piscando) curva([ex - 9, ey, ex, ey + 7, ex + 9, ey], "#c9c5d1", 3);
+    else if (o.dizzy) {
+      ell(c, ex, ey, 9, 9, "#fff", 0, 2.5);
+      line(c, ex - 4, ey - 4, ex + 4, ey + 4, INK, 2.5); line(c, ex + 4, ey - 4, ex - 4, ey + 4, INK, 2.5);
+    } else {
+      ell(c, ex, ey, 9.5, 10.5, "#fff", 0, 2.5);
+      bola(ex + 2.6, ey + .5, 6.8, 8.4, "#6b3a17");
+      bola(ex + 3.6, ey + .5, 4.6, 5.8, "#120a06");
+      bola(ex + 5.2, ey - 3, 2.6, 2.6, "#fff");
+      bola(ex + 1, ey + 4, 1.2, 1.2, "#bfe3ff");
+    }
+    curva([ex - 11, ey - 6, ex, ey - 16, ex + 11, ey - 7], "#16151a", 3.2);
+    // ruguinhas de pug: testa, sobre o nariz e bochecha
+    curva([33, hy - 26, 43, hy - 29, 50, hy - 23], "#66626e", 2.5);
+    curva([52, hy - 3, 55, hy + 6, 65, hy + 7], "#66626e", 3);
+    curva([52, hy + 2, 47, hy + 6, 48, hy + 11], "#66626e", 2);
+    // narizinho no alto da cara
+    ell(c, 65, hy, 5.5, 6, "#0c0b0f", -.3, 2);
+    bola(63.5, hy - 2.5, 2.4, 1.3, "rgba(255,255,255,.35)");
+    bola(67, hy + 1.5, 1.5, 1.8, "#4a4652");
+    for (const [x1, y1, x2, y2] of [[62, 10, 79, 8], [61, 13, 77, 17]])
+      line(c, x1, hy + y1, x2, hy + y2, "rgba(225,222,232,.8)", 1.1);
+    // orelha dobrada, caindo do alto da cabeça
+    const balanca = o.air ? -7 : walk * 2.5;
+    c.beginPath(); c.moveTo(7, hy - 21);
+    c.quadraticCurveTo(19, hy - 34, 33, hy - 24);
+    c.quadraticCurveTo(31, hy - 8 + balanca, 22, hy - 1 + balanca);
+    c.quadraticCurveTo(12, hy - 7 + balanca, 7, hy - 21);
+    shape(c, FUR2, 3.5);
+    curva([11, hy - 21, 20, hy - 28, 30, hy - 23], "#55515d", 2);
+    c.restore();
+  } else { // parado: olhando para a gente
+    const k = olhar, entre2 = (a, b) => a + (b - a) * k;
+    c.save(); // parado, ele inclina a cabeça de curiosidade
+    c.translate(26, hy); c.rotate(Math.sin(t * 1.4) * .09 * (1 - k)); c.translate(-26, -hy);
+    ell(c, 26, hy, 34, 30, FUR);
+    bola(15, hy - 18, 13, 6, "rgba(255,255,255,.09)", -.4);
+    // ruguinhas da testa
+    c.save(); c.translate(6 * k, 0);
+    curva([18, hy - 21, 27, hy - 27, 36, hy - 21], "#66626e", 2.5);
+    curva([22, hy - 15, 27, hy - 19, 33, hy - 15], "#66626e", 2);
+    c.restore();
+    // orelhinhas dobradas para a frente
+    const flap = o.air ? -6 : walk * 2.5;
+    for (const [a, sinal] of [[entre2(-4, 0), 1], [entre2(56, 54), -1]]) {
+      c.beginPath(); c.moveTo(a + sinal * 15, hy - 27);
+      c.quadraticCurveTo(a - sinal * 9, hy - 34, a - sinal * 11, hy - 14 + flap);
+      c.quadraticCurveTo(a - sinal * 10, hy - 1 + flap, a, hy - 7 + flap);
+      c.quadraticCurveTo(a + sinal * 2, hy - 20, a + sinal * 15, hy - 27);
+      shape(c, FUR2, 3.5);
+      curva([a + sinal * 9, hy - 25, a - sinal * 4, hy - 24, a - sinal * 6, hy - 12 + flap], "#55515d", 2);
+    }
+    // focinho achatado, bochechas e queixo grisalho (de lado, avança um pouco)
+    c.save(); c.translate(7 * k, 0);
+    bola(28, hy + 12, 23, 15, FUR2);
+    bola(28, hy + 24, 11, 5, "#8d8994");
+    c.restore();
+    // olhos grandes e brilhantes
+    const blink = !o.dizzy && (t % 3.5) > 3.36;
+    for (const [ex, largo] of [[entre2(10, 17), 1], [entre2(45, 50), entre2(1, .82)]]) {
+      c.save(); c.translate(ex, 0); c.scale(largo, 1); c.translate(-ex, 0);
+      if (blink) curva([ex - 8, hy - 5, ex, hy + 1, ex + 8, hy - 5], "#c9c5d1", 3);
+      else if (o.dizzy) {
+        ell(c, ex, hy - 4, 9, 9, "#fff", 0, 2.5);
+        line(c, ex - 4, hy - 8, ex + 4, hy, INK, 2.5); line(c, ex + 4, hy - 8, ex - 4, hy, INK, 2.5);
+      } else {
+        ell(c, ex, hy - 4, 9.5, 10, "#fff", 0, 2.5);
+        const px = ex + 2.8 * k;
+        bola(px, hy - 3, 7.6, 8.2, "#6b3a17");
+        bola(px + .3 * k, hy - 3, 5, 5.6, "#120a06");
+        bola(px + 2.8, hy - 6.5, 2.8, 2.8, "#fff");
+        bola(px - 2.6, hy + .5, 1.3, 1.3, "#bfe3ff");
+        curva([ex - 10, hy - 9, ex, hy - 17, ex + 10, hy - 9], "#16151a", 3);
+      }
+      c.restore();
+    }
+    c.save(); c.translate(7 * k, 0);
+    // boca sorrindo de ponta a ponta
+    curva([11, hy + 13, 17, hy + 21, 28, hy + 14], "#0c0b0f", 2.8);
+    curva([28, hy + 14, 39, hy + 21, 46, hy + 12], "#0c0b0f", 2.8);
+    // o linguão de fora, com a pontinha enrolada
+    if (!o.dizzy) {
+      const lamb = o.walking ? Math.abs(walk) * 2 : Math.max(0, Math.sin(t * 5)) * 1.5;
+      c.beginPath(); c.moveTo(22, hy + 16);
+      c.quadraticCurveTo(20, hy + 31 + lamb, 33, hy + 32 + lamb);
+      c.quadraticCurveTo(46, hy + 33 + lamb, 52, hy + 24);
+      c.quadraticCurveTo(54, hy + 18, 45, hy + 18);
+      c.quadraticCurveTo(33, hy + 21, 22, hy + 16);
+      shape(c, "#ff7d93", 2.5);
+      curva([30, hy + 20, 34, hy + 24, 35, hy + 29 + lamb], "#d9546e", 1.8);
+    }
+    // ruga sobre o nariz e narizinho preto
+    curva([13, hy + 6, 28, hy - 9, 43, hy + 6], "#66626e", 3);
+    ell(c, 28, hy + 5, 8.5, 6, "#0c0b0f", 0, 2);
+    bola(25, hy + 6, 1.8, 1.6, "#4a4652"); bola(31, hy + 6, 1.8, 1.6, "#4a4652");
+    bola(26, hy + 2, 3, 1.5, "rgba(255,255,255,.35)");
+    line(c, 28, hy + 11, 28, hy + 14, "#0c0b0f", 2);
+    // bigodinhos
+    for (const [x1, y1, x2, y2] of [[11, 10, -5, 7], [12, 14, -3, 17], [45, 9, 62, 5], [45, 13, 61, 16]])
+      line(c, x1, hy + y1, x2, hy + y2, "rgba(225,222,232,.8)", 1.1);
+    c.restore(); c.restore();
   }
-  // língua, nariz e boca
-  if (!o.dizzy) { ell(c, 37, hy + 20, 6, 7, "#ff7d93", 0, 2.5); }
-  ell(c, 37, hy + 4, 7, 5, "#0c0b0f", 0, 2);
-  c.beginPath(); c.moveTo(28, hy + 15); c.quadraticCurveTo(33, hy + 18, 37, hy + 11);
-  c.quadraticCurveTo(41, hy + 18, 47, hy + 14);
-  c.strokeStyle = "#0c0b0f"; c.lineWidth = 2.5; c.stroke();
   c.restore();
 
   if (o.dizzy) for (let i = 0; i < 3; i++) {
     const a = t * 6 + i * 2.1;
-    star(c, x + dir * 24 + Math.cos(a) * 30, y - 108 + Math.sin(a) * 8, 8, "#ffe14d");
+    star(c, x + dir * 24 + Math.cos(a) * 30, y - 118 + Math.sin(a) * 8, 8, "#ffe14d");
   }
 }
 function star(c, x, y, r, fill) {
@@ -682,8 +880,21 @@ function jangada(c, x, y, t) {
   poly(c, [[x + 4, y - 98], [x + 58, y - 28], [x + 4, y - 28]], "#fff");
 }
 function bola(c, x, y) {
-  ell(c, x, y - 17, 17, 17, "#fff");
-  star(c, x, y - 17, 8, "#2b1d14");
+  const cy = y - 17, R = 17;
+  const gomo = (px, py, r, giro) => { // gomo preto de cinco lados
+    const pts = [0, 1, 2, 3, 4].map(i => [px + r * Math.cos(giro + i * 1.2566), py + r * Math.sin(giro + i * 1.2566)]);
+    poly(c, pts, INK, 1);
+    return pts;
+  };
+  ell(c, x, cy, R, R, "#fff", 0, 1);
+  c.save(); c.beginPath(); c.arc(x, cy, R, 0, 7); c.clip();
+  gomo(x, cy, 6, -1.5708).forEach(([px, py], i) => {
+    const a = -1.5708 + i * 1.2566;
+    line(c, px, py, x + R * Math.cos(a), cy + R * Math.sin(a), INK, 1.2);
+    gomo(x + R * 1.05 * Math.cos(a), cy + R * 1.05 * Math.sin(a), 4.8, a + 3.1416);
+  });
+  c.restore();
+  c.beginPath(); c.arc(x, cy, R, 0, 7); c.lineWidth = 1.6; c.strokeStyle = INK; c.stroke();
 }
 function bandeirinhas(c, x, y) {
   line(c, x, y, x, y - 190, INK, 6); line(c, x + 260, y, x + 260, y - 190, INK, 6);
@@ -945,6 +1156,8 @@ function setupLayout() {
     ? "Jogue pelo teclado ou clique nos botões:"
     : "Toque nas setas para andar e em PULAR para pular.";
   document.documentElement.style.setProperty("--foot", document.querySelector("footer").offsetHeight + "px");
+  document.documentElement.style.setProperty("--head", document.querySelector("header").offsetHeight + "px");
+  if (window.fitMemory) fitMemory();
   resize();
 }
 addEventListener("resize", () => { setupLayout(); requestAnimationFrame(fitCard); });
@@ -952,18 +1165,20 @@ addEventListener("resize", () => { setupLayout(); requestAnimationFrame(fitCard)
 if (window.ResizeObserver) new ResizeObserver(() => { setupLayout(); requestAnimationFrame(fitCard); }).observe(document.querySelector("footer"));
 if (window.ResizeObserver) new ResizeObserver(resize).observe($("stage"));
 
-const input = { left: false, right: false, jump: false };
+const input = { left: false, right: false, jump: false, shoot: false };
 let playing = false;
 
-const KEYS = { ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right", Space: "jump", ArrowUp: "jump", KeyW: "jump" };
-const BUTTONS = { left: "btnLeft", right: "btnRight", jump: "btnJump" };
+const KEYS = { ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right", Space: "jump", ArrowUp: "jump", KeyW: "jump", KeyX: "shoot" };
+const BUTTONS = { left: "btnLeft", right: "btnRight", jump: "btnJump", shoot: "btnShoot" };
+const toque = k => k === "jump" || k === "shoot"; // um aperto, uma ação
 
 addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === "INPUT") return;
   if (e.code === "KeyM") { if (!e.repeat) toggleSound(); return; }
   if (!playing) { // Enter avança as telas; 1, 2 e 3 escolhem o nível
     const n = ["1", "2", "3"].indexOf(e.key);
-    if (n >= 0 && $("scrStart").classList.contains("show")) setDiff(n);
+    if (n >= 0 && n < 2 && $("scrMenu").classList.contains("show")) $(n ? "btnGameMemo" : "btnGameTrip").click();
+    else if (n >= 0 && ($("scrStart").classList.contains("show") || $("scrMemStart").classList.contains("show"))) setDiff(n);
     if (e.code === "KeyT" && !e.repeat && $("scrStart").classList.contains("show")) $("btnTrain").click();
     if ((e.code === "Enter" || e.code === "NumpadEnter") && !e.repeat && e.target.tagName !== "BUTTON" && e.target.tagName !== "A") {
       const b = document.querySelector(".screen.show button.big");
@@ -974,19 +1189,19 @@ addEventListener("keydown", e => {
   const k = KEYS[e.code];
   if (!k) return;
   e.preventDefault();
-  if (k !== "jump") input[k] = true;
-  else if (!e.repeat) input.jump = true;
+  if (!toque(k)) input[k] = true;
+  else if (!e.repeat) input[k] = true;
   $(BUTTONS[k]).classList.add("on");
 });
 addEventListener("keyup", e => {
   const k = KEYS[e.code];
   if (!k) return;
-  if (k !== "jump") input[k] = false;
+  if (!toque(k)) input[k] = false;
   $(BUTTONS[k]).classList.remove("on");
   if (e.code === "Space" && playing) e.preventDefault();
 });
 function releaseAll() {
-  input.left = input.right = input.jump = false;
+  input.left = input.right = input.jump = input.shoot = false;
   document.querySelectorAll("#controls button").forEach(b => b.classList.remove("on"));
 }
 addEventListener("blur", releaseAll);
@@ -998,11 +1213,11 @@ function hold(id, key) {
     try { b.setPointerCapture(e.pointerId); } catch (err) {}
     if (playing) input[key] = true;
   });
-  const up = () => { b.classList.remove("on"); if (key !== "jump") input[key] = false; };
+  const up = () => { b.classList.remove("on"); if (!toque(key)) input[key] = false; };
   ["pointerup", "pointercancel", "lostpointercapture"].forEach(n => b.addEventListener(n, up));
   b.addEventListener("contextmenu", e => e.preventDefault());
 }
-hold("btnLeft", "left"); hold("btnRight", "right"); hold("btnJump", "jump");
+hold("btnLeft", "left"); hold("btnRight", "right"); hold("btnJump", "jump"); hold("btnShoot", "shoot");
 
 function toggleSound() {
   soundOn = !soundOn; initAudio();
@@ -1022,17 +1237,70 @@ const JEITOS = ["Roncador", "Amassado", "Enrugado", "Babão", "Comilão", "Boche
 let score = 0, stageScore = 0, runId = "", nick = "", rankNivel = 0, rankVolta = "scrStart";
 let training = false;
 let lives = MAX_LIVES, hearts = [];
+let powers = [], ammo = 0, shots = []; // superossos na fase e ossos para atirar
 let dog, bones, obstacles, movers, boss, sparks = [];
 
 function showTip(text, secs) {
   $("tip").textContent = text; $("tip").style.opacity = 1; tipTime = secs;
 }
 function updateHud() {
-  $("hudLives").textContent = "❤️".repeat(lives) + "🤍".repeat(MAX_LIVES - lives) + (training ? "" : "  ⭐ " + score);
+  $("hudLives").textContent = "❤️".repeat(lives) + "🤍".repeat(MAX_LIVES - lives) + (training ? "" : "  ⭐ " + score) + (ammo ? "  ⚡🦴×" + ammo : "");
+  $("btnShoot").hidden = !ammo;
   $("hudLives").setAttribute("aria-label", lives + " de " + MAX_LIVES + " vidas");
   const got = bones.filter(b => b.got).length;
   $("hudBones").textContent = "🦴 " + got + "/" + bones.length;
   $("hudPlace").textContent = training ? "🎓 Treino" : LEVELS[level].name + " • " + (level + 1) + "/5 • " + DIFFS[diff].name;
+}
+const entre = (a, b) => a + Math.random() * (b - a);
+// posições sorteadas, sempre com espaço livre entre ossinhos, corações e perigos
+function sorteiaFase(L, D, bx, moon) {
+  const alturas = L.heights.slice().sort(() => Math.random() - .5);
+  // um ossinho em cada trecho do caminho; o último fica depois do grandalhão
+  const places = [.13, .34, .57, .78].map(f => Math.round(bx * (f + entre(-.07, .07))))
+    .concat(Math.round(WORLD - entre(120, 250)));
+  const bones = places.map((x, i) => ({ x, h: alturas[i], got: false }));
+  const itens = places.slice();
+  const longe = (x, lista, folga) => lista.every(p => Math.abs(p - x) >= folga);
+  const encaixa = (ideal, ok) => {
+    ideal = Math.round(ideal);
+    for (let d = 0; d <= 1200; d += 10) for (const x of [ideal + d, ideal - d]) if (ok(x)) return x;
+    return null;
+  };
+  const hearts = [], alto = Math.random() < .5 ? 0 : 1;
+  for (let i = 0; i < D.hearts; i++) {
+    const vao = (bx - 1400) / D.hearts;
+    const x = encaixa(900 + vao * (i + entre(.2, .9)), x => x >= 600 && x <= bx - 450 && longe(x, itens, 180));
+    if (x === null) continue;
+    hearts.push({ x, h: i % 2 === alto ? (moon ? 250 : 170) : 45, got: false });
+    itens.push(x);
+  }
+  const powers = []; // dois superossos por fase, também com espaço livre em volta
+  for (let i = 0; i < 2; i++) {
+    const x = encaixa((bx - 900) * (i ? entre(.5, .85) : entre(.05, .35)) + 450,
+      x => x >= 450 && x <= bx - 450 && longe(x, itens, 180));
+    if (x === null) continue;
+    powers.push({ x, h: 45, got: false });
+    itens.push(x);
+  }
+  const movers = [];
+  const nMovers = moon ? Math.floor(D.movers * .45) : D.movers;
+  for (let i = 0; i < nMovers; i++) {
+    const vao = (bx - 1400) / (nMovers + .6);
+    const home = encaixa(700 + vao * (i + entre(.3, 1.3)), x =>
+      x >= 650 && x <= bx - 450 && longe(x, itens, moon ? 330 : 240) && longe(x, movers.map(m => m.home), 300));
+    if (home !== null) movers.push({ home, x: home, phase: entre(0, 6.3) });
+  }
+  const obstacles = [];
+  const nRocks = moon ? Math.round(D.rocks * .55) : D.rocks;
+  for (let i = 0; i < nRocks; i++) {
+    const vao = (bx - 900) / nRocks;
+    const x = encaixa(520 + vao * (i + entre(0, 1)), x =>
+      x >= 450 && x <= bx - 350 && longe(x, itens, moon ? 260 : 150) && longe(x, movers.map(m => m.home), 270) &&
+      longe(x, obstacles.map(o => o.x), moon ? 360 : 260));
+    if (x !== null) obstacles.push({ x, type: L.kinds[Math.floor(Math.random() * L.kinds.length)] });
+  }
+  return { bones, hearts, powers, movers, obstacles, nota: powers.length * 1000 + hearts.length * 100 + movers.length * 3 + obstacles.length,
+    completa: powers.length === 2 && hearts.length === D.hearts && movers.length === nMovers && obstacles.length === nRocks };
 }
 function loadLevel(n) {
   level = n;
@@ -1041,44 +1309,23 @@ function loadLevel(n) {
   WORLD = D.len;
   const bx = WORLD - 520;   // lugar do grandalhão
   dog = { x: 120, h: 0, vh: 0, dir: 1, stun: 0, safe: 0, walking: false };
-  const places = [.13, .34, .57, .78].map(f => Math.round(bx * f)).concat(WORLD - 190);
-  bones = places.map((x, i) => ({ x, h: L.heights[i], got: false }));
-  lives = MAX_LIVES;
   const moon = L.gravity < 1000;   // na Lua o pulo é muito longo: precisa de mais espaço
-  hearts = [];
-  for (let i = 0; i < D.hearts; i++) {
-    let x = Math.round(900 + (bx - 1400) * (i + .7) / D.hearts);
-    while (places.some(p => Math.abs(p - x) < 180)) x += 40;
-    hearts.push({ x, h: i % 2 ? (moon ? 250 : 170) : 45, got: false });
+  lives = MAX_LIVES;
+  // cada partida é um sorteio novo; se faltar espaço para algum perigo, sorteia outra vez
+  let melhor = null;
+  for (let t = 0; t < 40; t++) {
+    const fase = sorteiaFase(L, D, bx, moon);
+    if (!melhor || fase.nota > melhor.nota) melhor = fase;
+    if (fase.completa) break;
   }
-  // perigos só entram onde sobra espaço livre em volta de ossinhos e corações
-  const itens = places.concat(hearts.map(q => q.x));
-  const longe = (x, lista, folga) => lista.every(p => Math.abs(p - x) >= folga);
-  const encaixa = (ideal, ok) => {
-    for (let d = 0; d <= 1200; d += 10) for (const x of [ideal + d, ideal - d]) if (ok(x)) return x;
-    return null;
-  };
-  movers = [];
-  const nMovers = moon ? Math.floor(D.movers * .45) : D.movers;
-  for (let i = 0; i < nMovers; i++) {
-    const home = encaixa(Math.round(700 + (bx - 1400) * (i + .8) / (nMovers + .6)), x =>
-      x >= 650 && x <= bx - 450 && longe(x, itens, moon ? 330 : 240) && longe(x, movers.map(m => m.home), 300));
-    if (home !== null) movers.push({ home, x: home, phase: i * 2 });
-  }
-  obstacles = [];
-  const nRocks = moon ? Math.round(D.rocks * .55) : D.rocks;
-  for (let i = 0; i < nRocks; i++) {
-    const x = encaixa(Math.round(520 + (bx - 900) * (i + .5) / nRocks), x =>
-      x >= 450 && x <= bx - 350 && longe(x, itens, moon ? 260 : 150) && longe(x, movers.map(m => m.home), 270) &&
-      longe(x, obstacles.map(o => o.x), moon ? 360 : 260));
-    if (x !== null) obstacles.push({ x, type: L.kinds[i % L.kinds.length] });
-  }
+  ({ bones, hearts, powers, movers, obstacles } = melhor);
+  ammo = 0; shots = [];
   boss = { x: bx, t: 0, open: 1, asleep: false, friend: false, warned: 0 };
   if (training) { // fase curtinha: um item de cada
     WORLD = 2300; boss.x = 1780;
     bones = [[480, 40], [820, 180], [2100, 40]].map(([x, h]) => ({ x, h, got: false }));
     obstacles = [{ x: 1100, type: "stone" }]; movers = [];
-    hearts = [{ x: 1400, h: 45, got: false }]; lives = MAX_LIVES - 1;
+    hearts = [{ x: 1400, h: 45, got: false }]; lives = MAX_LIVES - 1; powers = [];
   }
   sparks = []; cam = 0; winDelay = 0;
   $("btnSkip").hidden = !training;
@@ -1139,6 +1386,7 @@ function update(dt) {
   }
   if (move) dog.dir = move;
   dog.walking = move !== 0 && dog.h === 0;
+  dog.olhar = (dog.olhar || 0) + ((move !== 0 || dog.h > 0 || dog.leap ? 1 : 0) - (dog.olhar || 0)) * Math.min(1, dt * 12);
   dog.x = Math.min(WORLD - 60, Math.max(60, dog.x + move * 260 * dt));
   if (!dog.leap && (dog.h > 0 || dog.vh > 0)) {
     dog.vh -= L.gravity * dt; dog.h += dog.vh * dt;
@@ -1161,6 +1409,7 @@ function update(dt) {
       break;
     }
   }
+  updatePoder(dt, L);
   updateBoss(dt, D, L);
   if (!playing) return;
   if (training) {
@@ -1192,6 +1441,38 @@ function update(dt) {
 
   const target = Math.min(Math.max(0, dog.x - VW * (dog.dir > 0 ? .38 : .62)), Math.max(0, WORLD - VW));
   cam += (target - cam) * Math.min(1, dt * 4);
+}
+// come o superosso, atira, e o osso tira do caminho o primeiro perigo que acertar
+function updatePoder(dt, L) {
+  const pc = document.body.classList.contains("desktop");
+  for (const q of powers) {
+    if (q.got || Math.abs(q.x - (dog.x + dog.dir * 8)) >= 55 || Math.abs(q.h - (dog.h + 48)) >= 60) continue;
+    q.got = true; ammo += 3; sfx.heart(); sfx.stamp(); burst(q.x, q.h, "#ff6ad5"); updateHud(); pulo($("hudLives"));
+    showTip("Superosso! " + (pc ? "Atire com a tecla X." : "Toque em ATIRAR."), 2.5);
+  }
+  if (input.shoot && ammo > 0 && dog.stun <= 0 && !dog.leap) {
+    ammo--; shots.push({ x: dog.x + dog.dir * 40, h: dog.h + 40, dir: dog.dir, andou: 0, giro: 0 });
+    tone(520, 0, .14, 1040, "triangle", .15); updateHud();
+  }
+  input.shoot = false;
+  shots = shots.filter(t => {
+    const passo = 640 * dt;
+    t.x += t.dir * passo; t.andou += passo; t.giro += dt * 18 * t.dir;
+    t.h += (22 - t.h) * Math.min(1, dt * 7);
+    for (const lista of [obstacles, movers]) {
+      const i = lista.findIndex(o => Math.abs(o.x - t.x) < 36);
+      if (i < 0) continue;
+      const o = lista.splice(i, 1)[0];
+      burst(o.x, 25, o.type === "puddle" ? "#4fb8f0" : "#ffe14d"); sfx.bone();
+      showTip(!o.type ? "O bichinho pegou o osso e foi embora!" : o.type === "puddle" ? "A poça sumiu!" : o.type === "crater" ? "Cratera tampada!" : "Pedra quebrada!", 1.3);
+      return false;
+    }
+    if (!boss.friend && Math.abs(boss.x - t.x) < 55) {
+      burst(t.x, t.h, "#ffffff"); showTip("O grandalhão é forte demais! Pule por cima.", 1.8);
+      return false;
+    }
+    return t.andou < 620;
+  });
 }
 function updateBoss(dt, D, L) {
   boss.t = (boss.t + dt) % (D.awake + D.sleep);
@@ -1265,6 +1546,13 @@ function render() {
   for (const m of movers) drawMover(c, LEVELS[level].mover, m.x, G, time + m.phase);
   drawBossAll(c, G);
   for (const q of hearts) if (!q.got) drawHeart(c, q.x, G - q.h + Math.sin(time * 3 + q.x) * 5, 18 + Math.sin(time * 6) * 2);
+  for (const q of powers) if (!q.got) { // superosso: brilho rosa e estrelinhas girando
+    const py = G - q.h + Math.sin(time * 4 + q.x) * 6;
+    c.fillStyle = "rgba(255,106,213,.55)"; c.beginPath(); c.arc(q.x, py, 38 + Math.sin(time * 7) * 5, 0, 7); c.fill();
+    drawBone(c, q.x, py, -.4 + Math.sin(time * 3) * .25, 1.15);
+    for (let k = 0; k < 3; k++) { const a = time * 3 + k * 2.1; star(c, q.x + Math.cos(a) * 36, py + Math.sin(a) * 26, 8, "#ffe14d"); }
+  }
+  for (const t of shots) drawBone(c, t.x, G - t.h, t.giro, .8);
   for (const b of bones) if (!b.got) {
     const by = G - b.h + Math.sin(time * 4 + b.x) * 5;
     c.fillStyle = "rgba(255,240,120,.5)"; c.beginPath(); c.arc(b.x, by, 32 + Math.sin(time * 5) * 3, 0, 7); c.fill();
@@ -1273,7 +1561,7 @@ function render() {
   // sombra
   c.fillStyle = "rgba(0,0,0,.22)"; c.beginPath();
   c.ellipse(dog.x, G + 2, Math.max(18, 44 - dog.h * .09), 7, 0, 0, 7); c.fill();
-  drawDog(c, dog.x, G - dog.h + 2, { dir: dog.dir, time, walking: dog.walking, air: dog.h > 0, dizzy: dog.stun > 0 });
+  drawDog(c, dog.x, G - dog.h + 2, { dir: dog.dir, time, walking: dog.walking, air: dog.h > 0, dizzy: dog.stun > 0, look: dog.olhar || 0 });
   for (const s of sparks) star(c, s.x, G - s.h, 8, s.color);
   if (level === 3) for (let k = 0; k < 26; k++) { // pétalas
     const x = cam + (k * 173 + time * 30) % VW, y = (k * 97 + time * 45) % G;
@@ -1298,7 +1586,7 @@ function stampIcon(c, i) {
   else if (i === 3) cerejeira(c, 0, 34, .3);
   else { c.save(); c.scale(.42, .42); foguete(c, 0, 90); c.restore(); }
 }
-function drawStamp(c, i, x, y, r, earned) {
+function drawStamp(c, i, x, y, r, earned, nome) {
   const L = LEVELS[i];
   c.save(); c.translate(x, y); c.rotate([-.12, .1, -.06, .13, -.09][i]);
   c.beginPath(); c.arc(0, 0, r, 0, 7); c.fillStyle = earned ? "#fff" : "#eee6d0"; c.fill();
@@ -1309,16 +1597,16 @@ function drawStamp(c, i, x, y, r, earned) {
     c.beginPath(); c.arc(0, 0, r * .84, 0, 7); c.lineWidth = 2; c.stroke();
     c.save(); c.scale(r / 100, r / 100); c.translate(0, -8); stampIcon(c, i); c.restore();
     c.fillStyle = L.color; c.font = "bold " + Math.round(r * .26) + "px sans-serif";
-    c.fillText(L.name.toUpperCase(), 0, r * .6);
+    c.fillText((nome || L.name).toUpperCase(), 0, r * .6, r * 1.3);
   } else {
     c.fillStyle = "#9b8f72"; c.font = "bold " + Math.round(r * .8) + "px sans-serif"; c.fillText("?", 0, 2);
   }
   c.restore();
 }
-function drawPassport(canvas, earned) {
+function drawPassport(canvas, earned, nomes) {
   const c = canvas.getContext("2d");
   c.clearRect(0, 0, canvas.width, canvas.height);
-  for (let i = 0; i < 5; i++) drawStamp(c, i, 50 + i * 100, 50, 43, i < earned);
+  for (let i = 0; i < 5; i++) drawStamp(c, i, 50 + i * 100, 50, 43, i < earned, nomes && nomes[i]);
 }
 function closeScreens() {
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("show"));
@@ -1342,13 +1630,14 @@ function openScreen(id) {
   $("btnSkip").hidden = true;
   closeScreens(); playing = false; releaseAll();
   $("tip").style.opacity = 0;
+  trocaCenario(id);
   $(id).classList.add("show"); $(id).scrollTop = 0;
   requestAnimationFrame(fitCard); // depois que o texto da tela for preenchido
 }
 // se o cartão ficar mais alto que a tela, ele encolhe até caber
 function fitCard() {
   const tela = document.querySelector(".screen.show"); if (!tela) return;
-  const card = tela.querySelector(".card");
+  const card = tela.querySelector(".card"); if (!card) return; // a tela da memória não tem cartão
   card.style.zoom = 1;
   for (let z = 1; z > .6 && tela.scrollHeight > tela.clientHeight + 1; z -= .04) card.style.zoom = z - .04;
 }
@@ -1384,8 +1673,12 @@ $("btnRetry").addEventListener("click", () => startLevel(level));
 $("btnHome").addEventListener("click", () => { loadLevel(0); openScreen("scrStart"); });
 $("btnStart").addEventListener("click", () => { initAudio(); newRun(); startLevel(0); });
 $("btnNext").addEventListener("click", () => {
-  if (level < 4) startLevel(level + 1);
-  else { openScreen("scrName"); $("nameInput").focus(); }
+  if (modo === "memoria" && memCity < 4) { startMemory(memCity + 1); return; }
+  if (modo !== "memoria" && level < 4) startLevel(level + 1);
+  else {
+    $("nameTitle").textContent = modo === "memoria" ? "Você completou a viagem da memória! 🎉" : "Você deu a volta ao mundo! 🎉";
+    openScreen("scrName"); $("nameInput").focus();
+  }
 });
 /* Apelido sorteado e ranking */
 const sorteio = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
@@ -1455,6 +1748,7 @@ addEventListener("load", fitCard);
 /* Certificado desenhado em tamanho A4 deitado (2x os pontos do PDF) */
 const FONT = '"Baloo 2", "Comic Sans MS", "Chalkboard SE", "Trebuchet MS", sans-serif';
 function drawCertificate(name) {
+  const memo = modo === "memoria";
   const c = $("certCanvas").getContext("2d"), W = 1684, H = 1190, M = W / 2;
   const text = (t, x, y, size, color, max) => {
     let px = size;
@@ -1469,17 +1763,17 @@ function drawCertificate(name) {
   }
   for (const [x, y] of [[62, 62], [W - 62, 62], [62, H - 62], [W - 62, H - 62]]) star(c, x, y, 40, "#ffd21f");
 
-  text("AS AVENTURAS DO EVARISTO • VOLTA AO MUNDO", M, 140, 34, "#1f6f8b");
+  text("AVENTURAS DO EVARISTO PUG • " + (memo ? "JOGO DA MEMÓRIA" : "VOLTA AO MUNDO"), M, 140, 34, "#1f6f8b");
   text("CERTIFICADO", M, 235, 110, "#8a5a00");
   text("de Pequeno Explorador", M, 325, 54);
   text("Certificamos que", M, 410, 36);
   text(name, M, 500, 90, "#c0392b", 1200);
   line(c, M - 520, 560, M + 520, 560, "#d4a017", 5);
-  text("viajou com o Evaristo por Brasil, Angola, Egito, Japão e Lua,", M, 615, 34);
-  text("juntou os ossinhos e ganhou todos os carimbos do passaporte.", M, 665, 34);
-  text("Nível " + DIFFS[diff].name + " • " + score + " pontos", M, 718, 32, "#1f6f8b");
+  text(memo ? "visitou com o Evaristo o Rio de Janeiro, Luanda, Cairo, Tóquio e a Lua," : "viajou com o Evaristo por Brasil, Angola, Egito, Japão e Lua,", M, 615, 34, INK, 1400);
+  text(memo ? "achou todos os pares e ganhou todos os carimbos do passaporte." : "juntou os ossinhos e ganhou todos os carimbos do passaporte.", M, 665, 34);
+  text("Nível " + DIFFS[diff].name + " • " + (memo ? memTotal + " jogadas" : score + " pontos"), M, 718, 32, "#1f6f8b");
 
-  for (let i = 0; i < 5; i++) drawStamp(c, i, M - 360 + i * 180, 805, 68, true);
+  for (let i = 0; i < 5; i++) drawStamp(c, i, M - 360 + i * 180, 805, 68, true, memo ? CIDADES[i].curto : "");
 
   // data
   c.textAlign = "center"; c.textBaseline = "middle";
@@ -1537,10 +1831,87 @@ function makePdf(canvas) {
   return new Blob([Uint8Array.from(pdf, ch => ch.charCodeAt(0))], { type: "application/pdf" });
 }
 
+/* Doação: PIX sem valor fixo. O QR Code é desenhado aqui, módulo por módulo */
+const PIX = {
+  codigo: "00020126360014br.gov.bcb.pix0114615882100001375204000053039865802BR5921FERNANDO_DA_CRUZ_REIS6011Sete_Lagoas610935701-22262290525Y1XR227539821798325582312630455E9",
+  qr: [
+    "1111111000100100001100000001101101011100101111111",
+    "1000001011010000101101001111010000100011101000001",
+    "1011101000101100111000101000101110010001101011101",
+    "1011101010011001001001101001010001101101001011101",
+    "1011101001010100111110111110101101001100001011101",
+    "1000001010110001110010100011010000111010001000001",
+    "1111111010101010101010101010101010101010101111111",
+    "0000000001111010100111100010111111011000100000000",
+    "1111101111110100011001111111010000011010110101010",
+    "1000010101111000001101011000001010011001001101011",
+    "1010111111010111110011100111010000011110010001111",
+    "1111100011100011100110010100111111010000101111011",
+    "0001001101000110010100001011010000001011111000111",
+    "1110000100111001001001001000001001011101001000110",
+    "1010101100000100011100001110010000101011110000101",
+    "1110110011101101001001010000100111110000001110001",
+    "1010001100111100011000001111011001001011101001001",
+    "0111000101001000001101011000101000000001001011000",
+    "0001111011101000001011111111010010001110010101011",
+    "0000100100001100011001010000111110010001011111001",
+    "0001011110111001001000101111011000001110101000111",
+    "0001000001001100111110101001001001011100011000110",
+    "0101111110101011110010111111010000101010111111001",
+    "1110100010010100110111100010100111010000100010001",
+    "0010101010101100011100101011001001101010101011101",
+    "0101100010110100011100100011101101011000100011010",
+    "1011111111011111110101111111010010111110111110011",
+    "1111110111000011000101000110101111110000000001011",
+    "1000011011001110010101101011000001001011000110111",
+    "1001100011010001001001111101001001001001011001010",
+    "1110011111011000010100011001010000101011001110001",
+    "0111110110001111010001111110101111010100110000001",
+    "1101101100110000011001010001010001101011101111101",
+    "0001010111011110001101101001001111001000100001000",
+    "0011111111011000101011011001110000101111111011111",
+    "0011110001111101011100111110101111110110010101010",
+    "1101011111101001001001010011001001001011101110101",
+    "0001100110010100111111101001001001001100110100010",
+    "0100011101000101111010011001010000100111001100101",
+    "0111000011010010101110111110101111010000110000011",
+    "1110001001010001011000111111000001101011111111101",
+    "0000000011001110001100100010001101011001100010011",
+    "1111111011111110110101101010010100100110101011111",
+    "1000001001101010100000100010111111010000100011011",
+    "1011101010011110010100111111001001111000111110101",
+    "1011101010001001001001010101001101011100101110100",
+    "1011101011011000001101001001010000100011000000100",
+    "1000001011101001011001100000111110010000001110001",
+    "1111111011010000011111011111011000101010000001111"
+  ]
+};
+function mostraPix() {
+  $("pixBox").hidden = !PIX.codigo;
+  $("pixKey").textContent = "";
+  $("btnPix").textContent = "📋 Copiar código PIX";
+  const c = $("pixQr").getContext("2d"), m = 456 / (PIX.qr.length + 8); // margem branca de 4 módulos
+  c.fillStyle = "#fff"; c.fillRect(0, 0, 456, 456); c.fillStyle = "#000";
+  PIX.qr.forEach((linha, y) => [...linha].forEach((v, x) => {
+    if (v === "1") c.fillRect((x + 4) * m, (y + 4) * m, m, m);
+  }));
+}
+$("btnPix").addEventListener("click", () => {
+  const ok = () => $("btnPix").textContent = "✔ Código copiado!";
+  const manual = () => { // sem permissão para copiar: mostra o código já selecionado
+    $("pixKey").textContent = PIX.codigo;
+    getSelection().selectAllChildren($("pixKey"));
+    $("btnPix").textContent = "Copie o código marcado";
+  };
+  if (navigator.clipboard) navigator.clipboard.writeText(PIX.codigo).then(ok, manual); else manual();
+});
+
 $("nameForm").addEventListener("submit", e => {
   e.preventDefault();
   const name = $("nameInput").value.trim() || "Pequeno Explorador";
   openScreen("scrCert");
+  $("rankRow").hidden = !RANK.url || modo === "memoria";
+  mostraPix();
   confete();
   drawCertificate(name);
   $("certCanvas").setAttribute("aria-label", "Certificado de Pequeno Explorador de " + name);
@@ -1555,8 +1926,156 @@ $("btnPdf").addEventListener("click", () => {
 });
 $("btnAgain").addEventListener("click", () => {
   $("nameInput").value = ""; $("certCanvas").getContext("2d").clearRect(0, 0, 1684, 1190);
-  loadLevel(0); openScreen("scrStart");
+  loadLevel(0); openScreen("scrMenu");
 });
+
+/* ---------- Menu e jogo da memória ---------- */
+const pares = [4, 6, 8];
+const coisa = (nome, fn) => ({ nome, fn });
+const osso = coisa("Ossinho", c => drawBone(c, 0, 0, -.4, 2));
+const CIDADES = [
+  { nome: "Rio de Janeiro", pais: "Brasil", curto: "Rio", fact: "O Cristo Redentor fica no alto do morro do Corcovado!", cartas: [
+    coisa("Evaristo", c => drawDog(c, 0, 0, { scale: 2, time: 1 })), coisa("Tucano", c => tucano(c, 0, 0, 1)),
+    coisa("Coqueiro", c => coqueiro(c, 0, 0, 1)), coisa("Berimbau", c => berimbau(c, 0, 0)),
+    coisa("Jangada", c => jangada(c, 0, 0, 1)), coisa("Bola", c => bola(c, 0, 0)),
+    coisa("Caranguejo", c => drawMover(c, "crab", 0, 0, 1)), coisa("Jacaré", c => drawBoss(c, 0, 0, 0, 1, false)) ] },
+  { nome: "Luanda", pais: "Angola", curto: "Luanda", fact: "Luanda é a capital de Angola e fica à beira do mar. Lá se fala português!", cartas: [
+    coisa("Elefante", c => elefante(c, 0, 0, 1)), coisa("Embondeiro", c => embondeiro(c, 0, 0, 1)),
+    coisa("Casa", c => cubata(c, 0, 0)), coisa("Palanca", c => palanca(c, 0, 0, 1)),
+    coisa("Tambor", c => tambor(c, 0, 0)), coisa("Welwitschia", c => welwitschia(c, 0, 0)),
+    coisa("Tartaruga", c => drawMover(c, "turtle", 0, 0, 1)), coisa("Hipopótamo", c => drawBoss(c, 1, 0, 0, 1, false)) ] },
+  { nome: "Cairo", pais: "Egito", curto: "Cairo", fact: "O Cairo é a capital do Egito. As pirâmides de Gizé ficam bem pertinho!", cartas: [
+    coisa("Pirâmide", c => piramide(c, 0, 0, 210, 140)), coisa("Camelo", c => camelo(c, 0, 0, 1)),
+    coisa("Esfinge", c => esfinge(c, 0, 0)), coisa("Obelisco", c => obelisco(c, 0, 0)),
+    coisa("Vaso", c => vaso(c, 0, 0)), coisa("Escaravelho", c => drawMover(c, "scarab", 0, 0, 1)),
+    coisa("Múmia", c => drawBoss(c, 2, 0, 0, 1, false)), osso ] },
+  { nome: "Tóquio", pais: "Japão", curto: "Tóquio", fact: "Tóquio é a capital do Japão e uma das maiores cidades do mundo!", cartas: [
+    coisa("Cerejeira", c => cerejeira(c, 0, 0, 1)), coisa("Torii", c => torii(c, 0, 0)),
+    coisa("Pagode", c => pagode(c, 0, 0)), coisa("Lanterna", c => lanterna(c, 0, 0)),
+    coisa("Gato da sorte", c => gatoSorte(c, 0, 0, 1)), coisa("Carpas", c => koinobori(c, 0, 0, 1)),
+    coisa("Rã", c => drawMover(c, "frog", 0, 0, 1)), coisa("Ogro Oni", c => drawBoss(c, 3, 0, 0, 1, false)) ] },
+  { nome: "Base Lunar", pais: "Lua", curto: "Lua", fact: "Na Lua não tem vento. As pegadas dos astronautas duram muito tempo!", cartas: [
+    coisa("Foguete", c => foguete(c, 0, 0)), coisa("Astronauta", c => astronauta(c, 0, 0, 1)),
+    coisa("Disco voador", c => disco(c, 0, 0, 1)), coisa("Jipe lunar", c => rover(c, 0, 0)),
+    coisa("Robô", c => drawMover(c, "robot", 0, 0, 1)), coisa("Monstro", c => drawBoss(c, 4, 0, 0, 1, false)),
+    coisa("Estrela", c => star(c, 0, 0, 90, "#ffd21f")), osso ] }
+];
+let modo = "viagem", memCity = 0, memAbertas = [], memJogadas = 0, memTotal = 0, memAchados = 0, memRodada = 0;
+
+// desenha a figura num quadro grande e recorta só o que foi pintado
+function figura(fn) {
+  const g = document.createElement("canvas"); g.width = g.height = 900;
+  const c = g.getContext("2d");
+  c.lineJoin = c.lineCap = "round"; c.translate(450, 600); fn(c);
+  const px = c.getImageData(0, 0, 900, 900).data;
+  let x0 = 900, y0 = 900, x1 = 0, y1 = 0;
+  for (let y = 0; y < 900; y++) for (let x = 0; x < 900; x++)
+    if (px[(y * 900 + x) * 4 + 3] > 20) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const out = document.createElement("canvas"); out.width = 300; out.height = 240;
+  const w = x1 - x0 + 1, h = y1 - y0 + 1, k = Math.min(292 / w, 232 / h), o = out.getContext("2d");
+  o.lineJoin = o.lineCap = "round";
+  o.setTransform(k, 0, 0, k, (300 - w * k) / 2 + (450 - x0) * k, (240 - h * k) / 2 + (600 - y0) * k);
+  fn(o);
+  return out;
+}
+function embaralha(a) {
+  for (let i = a.length - 1; i > 0; i--) { const j = sorteio(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function memStatus() {
+  $("memStatus").textContent = "Pares " + memAchados + "/" + pares[diff] + " · Jogadas " + memJogadas;
+}
+// escolhe colunas e tamanho para as cartas caberem sem rolar
+function fitMemory() {
+  const tela = $("scrMemory"), grid = $("memGrid"), n = grid.children.length;
+  if (!n || !tela.classList.contains("show")) return;
+  const W = tela.clientWidth - 20, H = tela.clientHeight - tela.querySelector(".barra").offsetHeight - 34, gap = 8;
+  let lado = 0, cols = 4;
+  for (let k = 2; k <= n; k++) {
+    if (n % k) continue;
+    const t = Math.min((W - gap * (k - 1)) / k, (H - gap * (n / k - 1)) / (n / k), 170);
+    if (t > lado) { lado = t; cols = k; }
+  }
+  lado = Math.max(56, Math.floor(lado));
+  grid.style.gridTemplateColumns = "repeat(" + cols + ", " + lado + "px)";
+  grid.style.gridAutoRows = lado + "px";
+  grid.style.setProperty("--lado", lado + "px");
+}
+function startMemory(i) {
+  modo = "memoria"; memCity = i; memRodada++; memAbertas = []; memJogadas = 0; memAchados = 0;
+  if (i === 0) memTotal = 0;
+  const cidade = CIDADES[i];
+  $("memPlace").textContent = "📍 " + cidade.nome + (i < 4 ? " · " + cidade.pais : "");
+  const escolhidas = embaralha(cidade.cartas.slice()).slice(0, pares[diff]);
+  $("memGrid").replaceChildren(...embaralha(escolhidas.concat(escolhidas)).map((carta, n) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "carta"; b.dataset.nome = carta.nome;
+    b.setAttribute("aria-label", "Carta " + (n + 1) + ", virada");
+    const verso = document.createElement("span"); verso.className = "verso"; verso.textContent = "🐾";
+    const nome = document.createElement("small"); nome.textContent = carta.nome;
+    b.append(verso, figura(carta.fn), nome);
+    b.addEventListener("click", () => virar(b));
+    return b;
+  }));
+  memStatus();
+  $("hudBones").textContent = "🧠 " + (i + 1) + "/5";
+  $("hudPlace").textContent = "Memória · " + DIFFS[diff].name;
+  openScreen("scrMemory");
+  fitMemory();
+}
+function virar(b) {
+  if (memAbertas.length === 2 || b.classList.contains("aberta") || b.classList.contains("certa")) return;
+  initAudio(); sfx.jump();
+  b.classList.add("aberta"); b.setAttribute("aria-label", b.dataset.nome);
+  memAbertas.push(b);
+  if (memAbertas.length < 2) return;
+  memJogadas++; memTotal++;
+  const [a, z] = memAbertas, rodada = memRodada, par = a.dataset.nome === z.dataset.nome;
+  if (par) memAchados++;
+  memStatus();
+  setTimeout(() => {
+    if (rodada !== memRodada) return; // saiu ou recomeçou enquanto esperava
+    memAbertas = [];
+    for (const x of [a, z]) {
+      x.classList.remove("aberta");
+      if (par) x.classList.add("certa");
+      else x.setAttribute("aria-label", "Carta virada");
+    }
+    if (!par) return;
+    sfx.bone();
+    if (memAchados === pares[diff]) setTimeout(() => { if (rodada === memRodada) fimMemoria(); }, 700);
+  }, par ? 350 : 1100);
+}
+function fimMemoria() {
+  const cidade = CIDADES[memCity], nomes = CIDADES.map(x => x.curto);
+  openScreen("scrDone"); confete(); sfx.stamp();
+  $("doneTitle").textContent = "Carimbo: " + cidade.nome + "!";
+  $("doneFact").textContent = "Você sabia? " + cidade.fact;
+  document.querySelector("#scrDone .pontos").textContent = "🧠 " + memJogadas + " jogadas";
+  $("nextLabel").textContent = memCity < 4 ? "Ir para " + ["", "Luanda", "o Cairo", "Tóquio", "a Lua"][memCity + 1] + " ✈" : "Pegar meu certificado 🏅";
+  const c = $("stampArt").getContext("2d");
+  c.clearRect(0, 0, 260, 220);
+  drawStamp(c, memCity, 130, 110, 100, true, cidade.curto);
+  drawPassport($("passArt"), memCity + 1, nomes);
+}
+// papel de parede desenhado em código: uma cor e figurinhas repetidas
+function papelDeParede(cor, a, b) {
+  const t = (x, y, s, e) => "<text x='" + x + "' y='" + y + "' font-size='" + s + "' opacity='.35'>" + e + "</text>";
+  const svg = "<svg xmlns='http://www.w3.org/2000/svg' width='150' height='150'>" + t(14, 48, 34, a) + t(88, 122, 30, b) + "</svg>";
+  return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '") repeat, ' + cor;
+}
+const FUNDOS = [["#1f9d8f", "🌴", "🦜"], ["#d9772b", "🐘", "🥁"], ["#c79a2e", "🐫", "🏺"], ["#d96c9a", "🌸", "🏮"], ["#1d1b4b", "🌙", "🚀"]];
+function trocaCenario(id) {
+  const zona = id === "scrMenu" ? "menu" : modo === "memoria" ? "memoria" : "viagem";
+  document.body.dataset.zona = zona;
+  const f = zona === "menu" ? ["#1f6f8b", "🐾", "🦴"] : id === "scrMemStart" ? ["#6a4bb5", "🧠", "⭐"] : FUNDOS[memCity];
+  document.body.style.setProperty("--fundo", papelDeParede(...f));
+}
+function abrirMenu() { memRodada++; memAbertas = []; modo = "viagem"; training = false; loadLevel(0); openScreen("scrMenu"); }
+document.querySelectorAll("[data-menu]").forEach(b => b.addEventListener("click", abrirMenu));
+$("btnGameTrip").addEventListener("click", () => { modo = "viagem"; openScreen("scrStart"); });
+$("btnGameMemo").addEventListener("click", () => { modo = "memoria"; openScreen("scrMemStart"); });
+$("btnMemGo").addEventListener("click", () => { initAudio(); startMemory(0); });
 
 let last = performance.now();
 function frame(now) {
@@ -1565,13 +2084,19 @@ function frame(now) {
   if ($("scrStart").classList.contains("show")) { // Evaristo vivo na tela inicial
     const c = $("startArt").getContext("2d");
     c.clearRect(0, 0, 300, 190);
-    drawDog(c, 135, 182, { scale: 1.6, time, walking: true });
+    drawDog(c, 135, 182, { scale: 1.6, time });
     drawBone(c, 260, 135 + Math.sin(time * 3) * 12, Math.sin(time * 2) * .5);
+  }
+  if ($("scrMenu").classList.contains("show")) {
+    const c = $("menuArt").getContext("2d");
+    c.clearRect(0, 0, 300, 190);
+    drawDog(c, 150, 182, { scale: 1.6, time });
   }
   requestAnimationFrame(frame);
 }
 
 loadLevel(0);
+trocaCenario("scrMenu");
 setupLayout();
 drawDog($("startArt").getContext("2d"), 135, 182, { scale: 1.6, time: 1 });
 drawBone($("startArt").getContext("2d"), 260, 150, -.4);

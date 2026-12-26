@@ -1,15 +1,18 @@
 [![English](https://img.shields.io/badge/Read_in-English-009C3B?style=flat)](README.en.md)
 
-# 🐶 As Aventuras do Evaristo - Volta ao Mundo
+# 🐶 Aventuras do Evaristo Pug
 
-![Evaristo correndo pelo Brasil](docs/img/02-brasil.jpg)
+**Versão 2** · [histórico das versões](versoes/VERSOES.md)
+
+![Menu com os dois jogos](docs/img/00-menu.jpg)
 
 ## Contexto
 
-Jogo de navegador para crianças a partir de 10 anos. Evaristo, um pug preto com mochila e lenço amarelo, viaja por **Brasil, Angola, Egito, Japão e Lua**, junta ossinhos, ganha carimbos no passaporte e aprende uma curiosidade sobre cada lugar. No fim, a criança recebe o **Certificado de Pequeno Explorador** em PDF.
+Jogos de navegador para crianças a partir de 10 anos, inspirados no Evaristo, um pug preto de verdade. São dois jogos, escolhidos em um menu: a **Volta ao Mundo**, em que ele viaja por Brasil, Angola, Egito, Japão e Lua juntando ossinhos, e o **Jogo da Memória**, pelas cidades visitadas. Nos dois a criança ganha carimbos no passaporte, aprende uma curiosidade sobre cada lugar e recebe o **Certificado de Pequeno Explorador** em PDF.
 
 - **Tecnologias:** HTML, CSS, JavaScript, Canvas 2D e Web Audio. Um único arquivo, sem bibliotecas e sem imagens externas: todos os desenhos e sons são feitos no próprio código.
-- **Privacidade:** sem anúncios, compras ou cadastro. O ranking guarda só o apelido sorteado, o nível, as fases, os pontos e a data. O nome digitado no certificado fica só no aparelho e nunca é enviado.
+- **Doação:** depois do certificado há um QR Code PIX. É opcional, sem valor fixo, e a tela avisa que é só com um adulto.
+- **Privacidade:** sem anúncios, compras no jogo ou cadastro. O ranking guarda só o apelido sorteado, o nível, as fases, os pontos e a data. O nome digitado no certificado fica só no aparelho e nunca é enviado.
 - **Instagram do Evaristo:** [@evaristo_pug](https://instagram.com/evaristo_pug)
 
 ## Teste online
@@ -28,7 +31,9 @@ Uma fase curtinha ensina, passo a passo, a andar, pular, pegar ossinhos e coraç
 
 ### Ranking
 
-Cada criança recebe um apelido sorteado, como "Biscoito Roncador 27", e pode trocar. Ossinhos, fases concluídas e vidas que sobram valem pontos, mais nos níveis difíceis. O ranking mostra os 10 melhores de cada nível. É só para diversão: um jogo de navegador não impede alguém de falsificar pontos. O banco é o Supabase, que, como qualquer servidor, registra o endereço de internet de quem acessa. Histórico das versões em [versoes](versoes/VERSOES.md).
+Cada criança recebe um apelido sorteado, como "Biscoito Roncador 27", e pode trocar. Ossinhos, fases concluídas e vidas que sobram valem pontos, mais nos níveis difíceis. O ranking mostra os 10 melhores de cada nível. É só para diversão: um jogo de navegador não impede alguém de falsificar pontos. O banco é o Supabase, que, como qualquer servidor, registra o endereço de internet de quem acessa. 
+
+### Jogo 1: Volta ao Mundo
 
 ### 1. Escolha o nível e comece
 
@@ -45,11 +50,16 @@ Ande, pule e desvie de pedras, poças e bichinhos. As setas amarelas mostram ond
 | Andar para a esquerda | ← ou A | botão ⬅ |
 | Andar para a direita | → ou D | botão ➡ |
 | Pular | Espaço, ↑ ou W | botão PULAR |
+| Atirar osso (com o superosso) | X | botão ATIRAR |
 | Ligar ou desligar o som | M | botão Som |
 | Fazer o treino | T | botão Treinar |
 | Começar e continuar | Enter | toque no botão da tela |
 
-O Evaristo tem **5 vidas**. Cada tropeço tira uma, e os corações pelo caminho devolvem. Sem vidas, a fase recomeça.
+O Evaristo tem **5 vidas**. Cada tropeço tira uma, e os corações pelo caminho devolvem. Sem vidas, a fase recomeça. Ossinhos, corações e obstáculos são sorteados a cada partida.
+
+Comendo o **superosso ⚡**, ele ganha 3 ossos para atirar em pedras, poças, crateras e bichinhos.
+
+![Superosso e botão de atirar](docs/img/09-superosso.jpg)
 
 ### 3. Passe pelo grandalhão
 
@@ -71,13 +81,19 @@ Lá a gravidade é baixa e o pulo vai muito mais alto.
 
 ![Certificado de Pequeno Explorador](docs/img/06-certificado.jpg)
 
+### Jogo 2: Memória
+
+Ache os pares em cada parada: Rio de Janeiro, Luanda, Cairo, Tóquio e a Lua. São 4, 6 ou 8 pares, conforme o nível, sempre em posições sorteadas. Este jogo não entra no ranking.
+
+![Jogo da memória no Rio de Janeiro](docs/img/10-memoria.jpg)
+
 ### No celular
 
 <img src="docs/img/07-celular.jpg" alt="Jogo na tela do celular" width="300">
 
 ## Limites conhecidos
 
-- O progresso não é salvo: fechar ou recarregar a página reinicia a viagem.
+- O progresso não é salvo: fechar ou recarregar a página reinicia o jogo.
 - Testado no navegador do computador, com celular e tablet simulados.
 
 ## Desenvolvedor

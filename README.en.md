@@ -1,15 +1,18 @@
 [![Português](https://img.shields.io/badge/Ler_em-Português-009C3B?style=flat)](README.md)
 
-# 🐶 Evaristo's Adventures - Around the World
+# 🐶 Evaristo Pug's Adventures
 
-![Evaristo running through Brazil](docs/img/02-brasil.jpg)
+**Version 2** · [version history](versoes/VERSOES.md) (in Portuguese)
+
+![Menu with the two games](docs/img/00-menu.jpg)
 
 ## Context
 
-A browser game for children aged 10 and up. Evaristo, a black pug with a backpack and a yellow scarf, travels through **Brazil, Angola, Egypt, Japan and the Moon**, collects bones, earns passport stamps and learns a fun fact about each place. At the end, the child gets a **Little Explorer Certificate** as a PDF. The game itself is in Brazilian Portuguese.
+Browser games for children aged 10 and up, inspired by Evaristo, a real black pug. A menu offers two games: **Around the World**, where he travels through Brazil, Angola, Egypt, Japan and the Moon collecting bones, and a **Memory Game** through the cities he visited. In both, the child earns passport stamps, learns a fun fact about each place and gets a **Little Explorer Certificate** as a PDF. The games are in Brazilian Portuguese.
 
 - **Technologies:** HTML, CSS, JavaScript, Canvas 2D and Web Audio. A single file, no libraries and no external images: every drawing and sound is made in code.
-- **Privacy:** no ads, purchases or sign-up. The ranking stores only the random nickname, level, stages, points and date. The name typed on the certificate stays on the device and is never sent.
+- **Donation:** a PIX QR code (Brazilian instant payment) appears after the certificate. It is optional, has no fixed amount, and the screen says it needs an adult.
+- **Privacy:** no ads, in-game purchases or sign-up. The ranking stores only the random nickname, level, stages, points and date. The name typed on the certificate stays on the device and is never sent.
 - **Evaristo's Instagram:** [@evaristo_pug](https://instagram.com/evaristo_pug)
 
 ## Try it online
@@ -28,7 +31,9 @@ A short stage teaches, step by step, how to walk, jump, collect bones and hearts
 
 ### Ranking
 
-Each child gets a random nickname (in Portuguese) and can change it. Bones, completed stages and remaining lives are worth points, more on harder levels. The ranking shows the top 10 of each level. It is just for fun: a browser game cannot stop someone from faking points. The database is Supabase, which, like any server, logs visitors' IP addresses. Version history (in Portuguese) in [versoes](versoes/VERSOES.md).
+Each child gets a random nickname (in Portuguese) and can change it. Bones, completed stages and remaining lives are worth points, more on harder levels. The ranking shows the top 10 of each level. It is just for fun: a browser game cannot stop someone from faking points. The database is Supabase, which, like any server, logs visitors' IP addresses.
+
+### Game 1: Around the World
 
 ### 1. Pick a level and start
 
@@ -45,11 +50,16 @@ Walk, jump and avoid rocks, puddles and little critters. Yellow arrows point to 
 | Walk left | ← or A | ⬅ button |
 | Walk right | → or D | ➡ button |
 | Jump | Space, ↑ or W | PULAR button |
+| Throw a bone (after a super bone) | X | ATIRAR button |
 | Sound on/off | M | Som button |
 | Play the tutorial | T | Treinar button |
 | Start and continue | Enter | tap the on-screen button |
 
-Evaristo has **5 lives**. Each bump costs one, and hearts along the way give it back. With no lives left, the stage restarts.
+Evaristo has **5 lives**. Each bump costs one, and hearts along the way give it back. With no lives left, the stage restarts. Bones, hearts and obstacles are placed at random in every run.
+
+Eating the **super bone ⚡** gives him 3 bones to throw at rocks, puddles, craters and critters.
+
+![Super bone and throw button](docs/img/09-superosso.jpg)
 
 ### 3. Get past the guardian
 
@@ -71,13 +81,19 @@ Gravity is low up there, so jumps go much higher.
 
 ![Little Explorer Certificate](docs/img/06-certificado.jpg)
 
+### Game 2: Memory
+
+Find the pairs at each stop: Rio de Janeiro, Luanda, Cairo, Tokyo and the Moon. There are 4, 6 or 8 pairs depending on the level, always shuffled. This game is not part of the ranking.
+
+![Memory game in Rio de Janeiro](docs/img/10-memoria.jpg)
+
 ### On a phone
 
 <img src="docs/img/07-celular.jpg" alt="Game on a phone screen" width="300">
 
 ## Known limits
 
-- Progress is not saved: closing or reloading the page restarts the journey.
+- Progress is not saved: closing or reloading the page restarts the game.
 - Tested in a desktop browser, with simulated phone and tablet screens.
 
 ## Developer
