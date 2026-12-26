@@ -9,7 +9,7 @@
 Jogo de navegador para crianças a partir de 10 anos. Evaristo, um pug preto com mochila e lenço amarelo, viaja por **Brasil, Angola, Egito, Japão e Lua**, junta ossinhos, ganha carimbos no passaporte e aprende uma curiosidade sobre cada lugar. No fim, a criança recebe o **Certificado de Pequeno Explorador** em PDF.
 
 - **Tecnologias:** HTML, CSS, JavaScript, Canvas 2D e Web Audio. Um único arquivo, sem bibliotecas e sem imagens externas: todos os desenhos e sons são feitos no próprio código.
-- **Privacidade:** sem anúncios, compras, cadastro ou coleta de dados. O nome digitado no certificado fica só no aparelho.
+- **Privacidade:** sem anúncios, compras ou cadastro. O ranking guarda só o apelido sorteado, o nível, as fases, os pontos e a data. O nome digitado no certificado fica só no aparelho e nunca é enviado.
 - **Instagram do Evaristo:** [@evaristo_pug](https://instagram.com/evaristo_pug)
 
 ## Teste online
@@ -25,6 +25,10 @@ Não precisa instalar nada: abra o link acima. Para jogar sem internet, baixe o 
 Uma fase curtinha ensina, passo a passo, a andar, pular, pegar ossinhos e corações e passar pelo grandalhão. Não tira vidas, e dá para pular o treino quando quiser.
 
 ![Fase de treino](docs/img/08-treino.jpg)
+
+### Ranking
+
+Cada criança recebe um apelido sorteado, como "Camelo Esperto 49", e pode trocar. Ossinhos, fases concluídas e vidas que sobram valem pontos, mais nos níveis difíceis. O ranking mostra os 10 melhores de cada nível. É só para diversão: um jogo de navegador não impede alguém de falsificar pontos. O banco é o Supabase, que, como qualquer servidor, registra o endereço de internet de quem acessa. Histórico das versões em [versoes](versoes/VERSOES.md).
 
 ### 1. Escolha o nível e comece
 

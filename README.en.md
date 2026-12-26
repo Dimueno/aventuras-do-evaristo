@@ -9,7 +9,7 @@
 A browser game for children aged 10 and up. Evaristo, a black pug with a backpack and a yellow scarf, travels through **Brazil, Angola, Egypt, Japan and the Moon**, collects bones, earns passport stamps and learns a fun fact about each place. At the end, the child gets a **Little Explorer Certificate** as a PDF. The game itself is in Brazilian Portuguese.
 
 - **Technologies:** HTML, CSS, JavaScript, Canvas 2D and Web Audio. A single file, no libraries and no external images: every drawing and sound is made in code.
-- **Privacy:** no ads, purchases, sign-up or data collection. The name typed on the certificate stays on the device.
+- **Privacy:** no ads, purchases or sign-up. The ranking stores only the random nickname, level, stages, points and date. The name typed on the certificate stays on the device and is never sent.
 - **Evaristo's Instagram:** [@evaristo_pug](https://instagram.com/evaristo_pug)
 
 ## Try it online
@@ -25,6 +25,10 @@ Nothing to install: open the link above. To play offline, download `index.html` 
 A short stage teaches, step by step, how to walk, jump, collect bones and hearts and get past the guardian. You lose no lives, and you can skip it at any time.
 
 ![Tutorial stage](docs/img/08-treino.jpg)
+
+### Ranking
+
+Each child gets a random nickname (in Portuguese) and can change it. Bones, completed stages and remaining lives are worth points, more on harder levels. The ranking shows the top 10 of each level. It is just for fun: a browser game cannot stop someone from faking points. The database is Supabase, which, like any server, logs visitors' IP addresses. Version history (in Portuguese) in [versoes](versoes/VERSOES.md).
 
 ### 1. Pick a level and start
 

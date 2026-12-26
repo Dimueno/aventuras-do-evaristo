@@ -79,6 +79,14 @@
   #hudBones.bump, #hudLives.bump { animation: pop .5s; }
   .confetti { position: fixed; top: 0; z-index: 7; pointer-events: none; font-size: 24px; animation: fall linear forwards; }
   /* o botão Começar fica sempre à vista, mesmo em tela baixa */
+  #nickRow, #rankRow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin-top: 6px; }
+  #nickRow button, #rankRow button, #rankTabs button { font-size: 16px; padding: 4px 10px; }
+  #nickRow[hidden], #rankRow[hidden] { display: none; }
+  #rankTabs { display: flex; gap: 8px; justify-content: center; }
+  #rankTabs button[aria-pressed="true"] { background: #ffd34d; }
+  #rankList { list-style: none; padding: 0; margin: 10px 0; font-size: 20px; min-height: 3em; }
+  #rankList li { display: flex; justify-content: space-between; gap: 14px; padding: 2px 8px; }
+  #rankList li.eu { background: #fff0a8; border-radius: 10px; font-weight: bold; }
   .startRow { position: sticky; bottom: 4px; z-index: 2; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
   #btnTrain { background: #8fdcff; }
   body.phone .startRow { flex-wrap: nowrap; gap: 6px; }
@@ -92,7 +100,7 @@
   body.phone #scrStart .levels button { font-size: 17px; padding: 6px 8px; }
   body.phone footer { font-size: 13px; gap: 0 10px; }
   #certCanvas { max-height: 56vh; }
-  @media (max-height: 700px) { body.desktop #scrStart .keys { display: none; } } /* as teclas já aparecem nos botões */
+  @media (max-height: 800px) { body.desktop #scrStart .keys, body.desktop #howTo { display: none; } } /* as teclas já aparecem nos botões */
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; } .confetti { display: none; } }
   @media (max-height: 780px) { body.desktop #startArt { display: none; } }
   .insta {
@@ -192,6 +200,7 @@
     <a class="insta" href="https://www.instagram.com/evaristo_pug/" target="_blank" rel="noopener noreferrer">📸 Siga o Evaristo <b>@evaristo_pug</b></a>
     <canvas id="startArt" width="300" height="190"></canvas>
     <p>Junte <b>5 ossinhos</b> em cada lugar.<br>Ganhe os carimbos do passaporte!</p>
+    <div id="nickRow" hidden><span>Você é <b class="nick"></b></span><button type="button" id="btnNick">🎲 Trocar</button><button type="button" id="btnRank">🏆 Ranking</button></div>
     <p><b>Escolha o nível:</b></p>
     <div class="levels" role="group" aria-label="Nível de dificuldade">
       <button type="button" data-diff="0" aria-pressed="true">🐶 Fácil <span class="key">1</span></button>
@@ -222,6 +231,7 @@
     <canvas id="stampArt" width="260" height="220"></canvas>
     <div class="fact"><p id="doneFact" style="margin:0"></p></div>
     <canvas id="passArt" width="500" height="100" aria-label="Passaporte"></canvas>
+    <p class="pontos" style="margin:6px 0"></p>
     <button type="button" class="big" id="btnNext"><span id="nextLabel"></span> <span class="key">ENTER</span></button>
   </div>
 </div>
@@ -246,6 +256,18 @@
   </div>
 </div>
 
+<div class="screen" id="scrRank">
+  <div class="card">
+    <h2>🏆 Ranking</h2>
+    <div id="rankTabs" role="group" aria-label="Nível do ranking">
+      <button type="button" data-rank="0">🐶 Fácil</button><button type="button" data-rank="1">🐕 Médio</button><button type="button" data-rank="2">🦁 Difícil</button>
+    </div>
+    <ol id="rankList" aria-live="polite"></ol>
+    <p class="small">Você é <b class="nick"></b>. O ranking guarda só o apelido sorteado, o nível, as fases, os pontos e a data. Seu nome nunca é enviado.</p>
+    <button type="button" class="big" id="btnRankBack">Voltar <span class="key">ENTER</span></button>
+  </div>
+</div>
+
 <div class="screen" id="scrName">
   <form class="card" id="nameForm" autocomplete="off">
     <h2>Você deu a volta ao mundo! 🎉</h2>
@@ -259,6 +281,7 @@
 <div class="screen" id="scrCert">
   <div class="card cert">
     <canvas id="certCanvas" width="1684" height="1190" role="img"></canvas>
+    <div id="rankRow" hidden><span>Sua pontuação está no ranking como <b class="nick"></b></span><button type="button" id="btnRankCert">🏆 Ver ranking</button></div>
     <div class="certButtons">
       <button type="button" class="big" id="btnPdf">⬇ Baixar em PDF <span class="key">ENTER</span></button>
       <button type="button" class="big" id="btnAgain">Viajar de novo</button>
@@ -982,6 +1005,12 @@ $("soundBtn").addEventListener("click", () => { toggleSound(); $("soundBtn").blu
 /* ---------- Jogo ---------- */
 let level = 0, time = 0, cam = 0, tipTime = 0, winDelay = 0;
 const MAX_LIVES = 5;
+/* Ranking online (Supabase). Vazio = o jogo mostra só os pontos e não envia nada.
+   A chave "anon/publishable" é pública de propósito. Nunca colocar aqui a chave secreta. */
+const RANK = { url: "https://dzbvdsqnqwrqeounfdcd.supabase.co", key: "sb_publishable_ZCO_OkYCMwBiu5XoXHAsWw_fnj5bvu2" };
+const NOMES = ["Pug", "Panda", "Gato", "Leão", "Tucano", "Camelo", "Elefante", "Jacaré", "Foguete", "Macaco"];
+const JEITOS = ["Veloz", "Feliz", "Valente", "Alegre", "Gigante", "Esperto", "Curioso", "Corajoso", "Dorminhoco", "Brincalhão"];
+let score = 0, stageScore = 0, runId = "", nick = "", rankNivel = 0, rankVolta = "scrStart";
 let training = false;
 let lives = MAX_LIVES, hearts = [];
 let dog, bones, obstacles, movers, boss, sparks = [];
@@ -990,7 +1019,7 @@ function showTip(text, secs) {
   $("tip").textContent = text; $("tip").style.opacity = 1; tipTime = secs;
 }
 function updateHud() {
-  $("hudLives").textContent = "❤️".repeat(lives) + "🤍".repeat(MAX_LIVES - lives);
+  $("hudLives").textContent = "❤️".repeat(lives) + "🤍".repeat(MAX_LIVES - lives) + (training ? "" : "  ⭐ " + score);
   $("hudLives").setAttribute("aria-label", lives + " de " + MAX_LIVES + " vidas");
   const got = bones.filter(b => b.got).length;
   $("hudBones").textContent = "🦴 " + got + "/" + bones.length;
@@ -1060,6 +1089,7 @@ function trainingStep() {
 }
 function startLevel(n, treino) {
   training = !!treino;
+  score = stageScore; // ao tentar de novo, a fase volta aos pontos do começo dela
   update.step = "";
   loadLevel(n); closeScreens(); playing = true;
   showTip(n === 4 ? "Na Lua o pulo é bem alto!" : LEVELS[n].name + ": pegue 5 ossinhos!", 3.5);
@@ -1145,7 +1175,7 @@ function update(dt) {
     if (b.got) continue;
     const dx = b.x - (dog.x + dog.dir * 8), dh = b.h - (dog.h + 48);
     if (Math.abs(dx) < 55 && Math.abs(dh) < 60) {
-      b.got = true; sfx.bone(); burst(b.x, b.h, "#ffe14d"); updateHud(); pulo($("hudBones"));
+      b.got = true; if (!training) score += 100 * (diff + 1); sfx.bone(); burst(b.x, b.h, "#ffe14d"); updateHud(); pulo($("hudBones"));
       if (bones.every(k => k.got)) { winDelay = .9; showTip("Você conseguiu! 🎉", 1); sfx.stamp(); }
     }
   }
@@ -1308,7 +1338,12 @@ function openScreen(id) {
 function finishLevel() {
   if (training) { openScreen("scrTrain"); confete(); return; }
   const L = LEVELS[level];
+  score += (200 + 50 * lives) * (diff + 1);
+  stageScore = score;
+  sendScore(level + 1);
+  updateHud();
   openScreen("scrDone");
+  document.querySelector("#scrDone .pontos").textContent = "⭐ " + score + " pontos";
   confete();
   $("doneTitle").textContent = "Carimbo: " + L.name + "!";
   $("doneFact").textContent = "Você sabia? " + L.fact;
@@ -1325,16 +1360,78 @@ function setDiff(n) {
 }
 document.querySelectorAll("[data-diff]").forEach(b => b.addEventListener("click", () => { setDiff(+b.dataset.diff); b.blur(); }));
 $("btnTrain").addEventListener("click", () => { initAudio(); startLevel(0, true); });
-$("btnSkip").addEventListener("click", () => { $("btnSkip").blur(); startLevel(0); });
-$("btnGo").addEventListener("click", () => startLevel(0));
+$("btnSkip").addEventListener("click", () => { $("btnSkip").blur(); newRun(); startLevel(0); });
+$("btnGo").addEventListener("click", () => { newRun(); startLevel(0); });
 $("btnBack").addEventListener("click", () => { training = false; loadLevel(0); openScreen("scrStart"); });
 $("btnRetry").addEventListener("click", () => startLevel(level));
 $("btnHome").addEventListener("click", () => { loadLevel(0); openScreen("scrStart"); });
-$("btnStart").addEventListener("click", () => { initAudio(); startLevel(0); });
+$("btnStart").addEventListener("click", () => { initAudio(); newRun(); startLevel(0); });
 $("btnNext").addEventListener("click", () => {
   if (level < 4) startLevel(level + 1);
   else { openScreen("scrName"); $("nameInput").focus(); }
 });
+/* Apelido sorteado e ranking */
+const sorteio = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+const APELIDO_OK = new RegExp("^(" + NOMES.join("|") + ") (" + JEITOS.join("|") + ") [1-9][0-9]$");
+function novoApelido() {
+  nick = NOMES[sorteio(NOMES.length)] + " " + JEITOS[sorteio(JEITOS.length)] + " " + (10 + sorteio(90));
+  try { localStorage.setItem("evaristo-apelido", nick); } catch (e) {}
+  document.querySelectorAll(".nick").forEach(el => el.textContent = nick);
+}
+function newRun() {
+  score = stageScore = 0;
+  runId = "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c => (+c ^ sorteio(16) >> +c / 4).toString(16));
+}
+function rankFetch(caminho, opcoes = {}) {
+  const headers = { apikey: RANK.key, "Content-Type": "application/json", Prefer: "return=minimal" };
+  if (RANK.key.startsWith("eyJ")) headers.Authorization = "Bearer " + RANK.key;
+  return fetch(RANK.url + "/rest/v1/" + caminho, { ...opcoes, headers });
+}
+let envio = Promise.resolve();
+function sendScore(fase) {
+  if (!RANK.url) return;
+  const linha = { partida: runId, apelido: nick, nivel: diff, fase, pontos: score };
+  // sem internet o jogo continua normalmente, só não entra no ranking
+  envio = rankFetch("partidas", { method: "POST", body: JSON.stringify(linha), keepalive: true }).catch(() => {});
+}
+async function showRank(nivel) {
+  rankNivel = nivel;
+  document.querySelectorAll("[data-rank]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.rank === nivel)));
+  const lista = $("rankList");
+  const aviso = t => { const li = document.createElement("li"); li.textContent = t; lista.replaceChildren(li); };
+  aviso("Carregando...");
+  try {
+    await envio;
+    const r = await rankFetch("ranking?select=partida,apelido,pontos&nivel=eq." + nivel + "&order=pontos.desc,quando.asc&limit=10");
+    if (!r.ok) throw new Error(r.status);
+    const linhas = (await r.json()).filter(x => APELIDO_OK.test(x.apelido));
+    if (rankNivel !== nivel) return;
+    if (!linhas.length) return aviso("Ainda não há pontuações. Seja o primeiro!");
+    lista.replaceChildren(...linhas.map((x, i) => {
+      const li = document.createElement("li");
+      const a = document.createElement("span"), b = document.createElement("span");
+      a.textContent = (["🥇", "🥈", "🥉"][i] || (i + 1) + "º") + " " + x.apelido;
+      b.textContent = "⭐ " + Number(x.pontos);
+      if (x.partida === runId) li.className = "eu";
+      li.append(a, b);
+      return li;
+    }));
+  } catch (e) {
+    if (rankNivel === nivel) aviso("Não deu para abrir o ranking agora. Confira a internet.");
+  }
+}
+function openRank(voltar) { rankVolta = voltar; openScreen("scrRank"); showRank(diff); }
+function rankUI() { $("nickRow").hidden = $("rankRow").hidden = !RANK.url; }
+$("btnNick").addEventListener("click", () => { novoApelido(); $("btnNick").blur(); });
+$("btnRank").addEventListener("click", () => openRank("scrStart"));
+$("btnRankCert").addEventListener("click", () => openRank("scrCert"));
+$("btnRankBack").addEventListener("click", () => openScreen(rankVolta));
+document.querySelectorAll("[data-rank]").forEach(b => b.addEventListener("click", () => showRank(+b.dataset.rank)));
+try { nick = localStorage.getItem("evaristo-apelido") || ""; } catch (e) {}
+if (APELIDO_OK.test(nick)) document.querySelectorAll(".nick").forEach(el => el.textContent = nick);
+else novoApelido();
+rankUI();
+
 /* Certificado desenhado em tamanho A4 deitado (2x os pontos do PDF) */
 const FONT = '"Baloo 2", "Comic Sans MS", "Chalkboard SE", "Trebuchet MS", sans-serif';
 function drawCertificate(name) {
@@ -1360,7 +1457,7 @@ function drawCertificate(name) {
   line(c, M - 520, 560, M + 520, 560, "#d4a017", 5);
   text("viajou com o Evaristo por Brasil, Angola, Egito, Japão e Lua,", M, 615, 34);
   text("juntou os ossinhos e ganhou todos os carimbos do passaporte.", M, 665, 34);
-  text("Nível " + DIFFS[diff].name, M, 718, 32, "#1f6f8b");
+  text("Nível " + DIFFS[diff].name + " • " + score + " pontos", M, 718, 32, "#1f6f8b");
 
   for (let i = 0; i < 5; i++) drawStamp(c, i, M - 360 + i * 180, 805, 68, true);
 
