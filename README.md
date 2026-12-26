@@ -28,7 +28,7 @@ Uma fase curtinha ensina, passo a passo, a andar, pular, pegar ossinhos e coraç
 
 ### Ranking
 
-Cada criança recebe um apelido sorteado, como "Camelo Esperto 49", e pode trocar. Ossinhos, fases concluídas e vidas que sobram valem pontos, mais nos níveis difíceis. O ranking mostra os 10 melhores de cada nível. É só para diversão: um jogo de navegador não impede alguém de falsificar pontos. O banco é o Supabase, que, como qualquer servidor, registra o endereço de internet de quem acessa. Histórico das versões em [versoes](versoes/VERSOES.md).
+Cada criança recebe um apelido sorteado, como "Biscoito Roncador 27", e pode trocar. Ossinhos, fases concluídas e vidas que sobram valem pontos, mais nos níveis difíceis. O ranking mostra os 10 melhores de cada nível. É só para diversão: um jogo de navegador não impede alguém de falsificar pontos. O banco é o Supabase, que, como qualquer servidor, registra o endereço de internet de quem acessa. Histórico das versões em [versoes](versoes/VERSOES.md).
 
 ### 1. Escolha o nível e comece
 
