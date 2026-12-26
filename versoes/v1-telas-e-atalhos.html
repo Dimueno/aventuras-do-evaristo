@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>As Aventuras do Evaristo - Volta ao Mundo</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: "Baloo 2", "Comic Sans MS", "Chalkboard SE", "Trebuchet MS", sans-serif;
+    color: #2b1d14; background: #2b1d14;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  #app { position: fixed; inset: 0; display: flex; flex-direction: column; }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 12px; background: #ffd34d; border-bottom: 4px solid #2b1d14;
+    font-size: clamp(16px, 4vw, 24px); font-weight: bold;
+  }
+  #hudBones { white-space: nowrap; font-size: 1.15em; }
+  #hudPlace { text-align: center; flex: 1; }
+  button {
+    font-family: inherit; font-weight: bold; color: #2b1d14; cursor: pointer;
+    border: 4px solid #2b1d14; border-radius: 18px; background: #fff;
+    box-shadow: 0 5px 0 #2b1d14;
+  }
+  button:active, button.on { transform: translateY(4px); box-shadow: 0 1px 0 #2b1d14; }
+  button:focus-visible, input:focus-visible { outline: 4px solid #1668d8; outline-offset: 3px; }
+  #soundBtn { font-size: 16px; padding: 6px 10px; box-shadow: 0 3px 0 #2b1d14; white-space: nowrap; }
+  #stage { flex: 1; position: relative; min-height: 0; overflow: hidden; }
+  canvas#game { display: block; width: 100%; height: 100%; touch-action: none; }
+  #controls {
+    position: absolute; left: 0; right: 0; bottom: 0; display: flex;
+    justify-content: space-between; align-items: flex-end; gap: 12px;
+    padding: 10px 14px calc(14px + env(safe-area-inset-bottom));
+    pointer-events: none;
+  }
+  #controls .pair { display: flex; gap: 14px; }
+  #controls button {
+    pointer-events: auto; touch-action: none; width: clamp(76px, 22vw, 104px); height: 76px;
+    font-size: 40px; background: rgba(255,255,255,.92);
+  }
+  #controls #btnJump { background: #ffd34d; font-size: 22px; }
+  #controls button span { display: block; line-height: 1.1; }
+  .key { display: none !important; }
+  body.desktop .key { display: inline-block !important; font-size: 14px; background: #2b1d14; color: #fff; border-radius: 7px; padding: 1px 8px; }
+  body.desktop #controls button .key { display: table !important; margin: 3px auto 0; }
+  body.desktop #controls button { width: 124px; height: 80px; font-size: 32px; }
+  body.desktop #controls #btnJump { width: 170px; font-size: 24px; }
+  body.tablet header { font-size: 28px; padding: 12px 20px; }
+  body.tablet #soundBtn { font-size: 22px; padding: 10px 16px; }
+  body.tablet #controls { padding-left: 28px; padding-right: 28px; }
+  body.tablet #controls .pair { gap: 24px; }
+  body.tablet #controls button { width: 132px; height: 112px; font-size: 56px; }
+  body.tablet #controls #btnJump { width: 170px; font-size: 32px; }
+  .keys { display: none; margin: 10px auto 0; border-collapse: collapse; font-size: 18px; text-align: left; }
+  .keys td { padding: 3px 10px; }
+  body.desktop .keys { display: table; }
+  #startArt { max-height: 24vh; width: auto; }
+  @media (max-height: 850px) {
+    #scrStart .card { padding: 10px 16px; }
+    #scrStart h1 { font-size: 30px; }
+    #scrStart h2 { font-size: 24px; }
+    #scrStart p { font-size: 18px; margin-top: 6px; }
+    #scrStart .keys { font-size: 15px; margin-top: 6px; }
+    #scrStart .keys td { padding: 1px 8px; }
+    #scrStart .big { margin-top: 10px; font-size: 22px; padding: 8px 24px; }
+  }
+  #tip {
+    position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+    background: #fff; border: 4px solid #2b1d14; border-radius: 16px; padding: 8px 16px;
+    font-size: clamp(17px, 4.5vw, 24px); font-weight: bold; text-align: center;
+    width: max-content; max-width: 94%; pointer-events: none; transition: opacity .5s;
+  }
+  .screen {
+    position: fixed; inset: 0; display: none; overflow: auto; padding: 16px;
+    background: rgba(43,29,20,.7); z-index: 5;
+  }
+  .screen.show { display: flex; }
+  .card {
+    margin: auto; width: min(560px, 100%); text-align: center;
+    background: #fff8e6; border: 6px solid #2b1d14; border-radius: 28px; padding: 20px;
+  }
+  h1 { font-size: clamp(28px, 7vw, 42px); line-height: 1.1; }
+  h2 { font-size: clamp(26px, 6vw, 36px); line-height: 1.15; }
+  p { font-size: clamp(19px, 4.8vw, 23px); margin-top: 10px; line-height: 1.35; }
+  .big { font-size: 26px; padding: 12px 28px; margin-top: 18px; background: #7ddc6f; }
+  .card canvas { max-width: 100%; height: auto; display: block; margin: 8px auto 0; }
+  .fact { background: #d8f0ff; border: 4px dashed #2b1d14; border-radius: 16px; padding: 12px; margin-top: 12px; }
+  .small { font-size: 17px; }
+  input[type=text] {
+    font-family: inherit; font-size: 26px; text-align: center; width: 100%; margin-top: 10px;
+    padding: 10px; border: 4px solid #2b1d14; border-radius: 16px;
+    -webkit-user-select: text; user-select: text;
+  }
+  .cert { background: #fffdf4; border: 8px double #b8860b; }
+  #certName {
+    font-size: clamp(30px, 8vw, 46px); font-weight: bold; color: #c0392b; margin-top: 6px;
+    border-bottom: 4px solid #2b1d14; overflow-wrap: anywhere;
+  }
+  @media print {
+    body { background: #fff; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <span id="hudBones" aria-live="polite">🦴 0/5</span>
+    <span id="hudPlace">Brasil</span>
+    <button id="soundBtn" type="button"><span id="soundLabel">🔊 Som</span> <span class="key">M</span></button>
+  </header>
+  <div id="stage">
+    <canvas id="game" aria-label="Jogo do Evaristo"></canvas>
+    <div id="tip"></div>
+    <div id="controls">
+      <div class="pair">
+        <button type="button" id="btnLeft" aria-label="Andar para a esquerda (seta esquerda ou A)"><span>⬅</span><span class="key">← ou A</span></button>
+        <button type="button" id="btnRight" aria-label="Andar para a direita (seta direita ou D)"><span>➡</span><span class="key">→ ou D</span></button>
+      </div>
+      <button type="button" id="btnJump" aria-label="Pular (barra de espaço, seta para cima ou W)"><span>PULAR</span><span class="key">ESPAÇO</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="screen show" id="scrStart">
+  <div class="card">
+    <h1>As Aventuras do Evaristo</h1>
+    <h2>Volta ao Mundo 🌎</h2>
+    <canvas id="startArt" width="300" height="190"></canvas>
+    <p>Junte <b>5 ossinhos</b> em cada lugar.<br>Ganhe os carimbos do passaporte!</p>
+    <p class="small" id="howTo"></p>
+    <table class="keys">
+      <tr><td>Andar para a esquerda</td><td><span class="key">← ou A</span></td></tr>
+      <tr><td>Andar para a direita</td><td><span class="key">→ ou D</span></td></tr>
+      <tr><td>Pular</td><td><span class="key">ESPAÇO, ↑ ou W</span></td></tr>
+      <tr><td>Ligar ou desligar o som</td><td><span class="key">M</span></td></tr>
+      <tr><td>Começar e continuar</td><td><span class="key">ENTER</span></td></tr>
+    </table>
+    <button type="button" class="big" id="btnStart">Começar! <span class="key">ENTER</span></button>
+  </div>
+</div>
+
+<div class="screen" id="scrDone">
+  <div class="card">
+    <h2 id="doneTitle"></h2>
+    <canvas id="stampArt" width="260" height="220"></canvas>
+    <div class="fact"><p id="doneFact" style="margin:0"></p></div>
+    <canvas id="passArt" width="500" height="100" aria-label="Passaporte"></canvas>
+    <button type="button" class="big" id="btnNext"><span id="nextLabel"></span> <span class="key">ENTER</span></button>
+  </div>
+</div>
+
+<div class="screen" id="scrName">
+  <form class="card" id="nameForm" autocomplete="off">
+    <h2>Você deu a volta ao mundo! 🎉</h2>
+    <p>Qual é o seu nome?</p>
+    <input type="text" id="nameInput" maxlength="30" autocomplete="off" aria-label="Seu nome">
+    <p class="small">Seu nome aparece só nesta tela. Nada é guardado nem enviado.</p>
+    <button type="submit" class="big">Ver certificado</button>
+  </form>
+</div>
+
+<div class="screen" id="scrCert">
+  <div class="card cert">
+    <h2>Certificado de Pequeno Explorador</h2>
+    <p>Este certificado é de</p>
+    <div id="certName"></div>
+    <p>que viajou com o Evaristo e ganhou<br>todos os carimbos do passaporte!</p>
+    <canvas id="certDog" width="300" height="180"></canvas>
+    <canvas id="certStamps" width="500" height="100"></canvas>
+    <button type="button" class="big" id="btnAgain">Viajar de novo <span class="key">ENTER</span></button>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ---------- Fases ---------- */
+const WORLD = 2600;
+const INK = "#2b1d14";
+
+// bones: [x, altura]   obstacles: [x, tipo]
+const LEVELS = [
+  { name: "Brasil", icon: "coqueiro", color: "#1f9d45", gravity: 1900, jump: 730,
+    sky: ["#63c7ff", "#d9f4ff"], ground: "#f4d58d", edge: "#3fae4d",
+    bones: [[420, 40], [760, 180], [1180, 40], [1640, 190], [2300, 60]],
+    obstacles: [[610, "stone"], [990, "puddle"], [1420, "stone"], [1950, "puddle"]],
+    fact: "O berimbau tem uma corda só. Ele marca o ritmo da capoeira!" },
+  { name: "Angola", icon: "embondeiro", color: "#c0392b", gravity: 1900, jump: 730,
+    sky: ["#ffb35c", "#ffe9b0"], ground: "#d99a4e", edge: "#a8b545",
+    bones: [[380, 180], [820, 40], [1300, 190], [1800, 40], [2380, 180]],
+    obstacles: [[600, "puddle"], [1060, "stone"], [1550, "puddle"], [2100, "stone"]],
+    fact: "O embondeiro guarda água no tronco e pode viver mais de mil anos!" },
+  { name: "Egito", icon: "piramide", color: "#b9770e", gravity: 1900, jump: 730,
+    sky: ["#7fd0ff", "#fff0c2"], ground: "#eec26b", edge: "#d9a94c",
+    bones: [[450, 40], [900, 190], [1350, 180], [1850, 40], [2420, 195]],
+    obstacles: [[680, "stone"], [1120, "stone"], [1600, "puddle"], [2120, "stone"]],
+    fact: "As pirâmides de Gizé foram construídas há mais de 4 mil anos!" },
+  { name: "Japão", icon: "cerejeira", color: "#d6336c", gravity: 1900, jump: 730,
+    sky: ["#a9dcff", "#ffe3ee"], ground: "#9bd36a", edge: "#5fae45",
+    bones: [[360, 180], [780, 190], [1260, 40], [1760, 185], [2350, 40]],
+    obstacles: [[560, "puddle"], [1020, "stone"], [1520, "puddle"], [2050, "stone"]],
+    fact: "Na primavera, famílias fazem piquenique sob as cerejeiras. É o hanami!" },
+  { name: "Lua", icon: "foguete", color: "#5b4bc4", gravity: 620, jump: 610,
+    sky: ["#0b0b2e", "#2d2766"], ground: "#c9c9d4", edge: "#9a9aab",
+    bones: [[420, 270], [850, 150], [1320, 285], [1820, 40], [2360, 260]],
+    obstacles: [[640, "stone"], [1100, "crater"], [1560, "stone"], [2100, "crater"]],
+    fact: "Na Lua, a gravidade é 6 vezes menor que na Terra. O pulo vai longe!" }
+];
+
+/* ---------- Som ---------- */
+let soundOn = true, audio = null;
+function initAudio() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  if (!audio) audio = new AC();
+  if (audio.state === "suspended") audio.resume();
+}
+function tone(freq, start, dur, endFreq, type, vol) {
+  if (!soundOn || !audio) return;
+  const t = audio.currentTime + start;
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.type = type || "triangle";
+  o.frequency.setValueAtTime(freq, t);
+  if (endFreq) o.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
+  g.gain.setValueAtTime(vol || 0.18, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(audio.destination);
+  o.start(t); o.stop(t + dur);
+}
+const sfx = {
+  jump()  { tone(300, 0, .18, 640, "square", .08); },
+  bone()  { tone(784, 0, .1); tone(1175, .09, .16); },
+  bump()  { tone(220, 0, .18, 130, "sine", .2); },
+  stamp() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .12, .22)); }
+};
+
+/* ---------- Desenho: ajudantes ---------- */
+function shape(c, fill, lw) {
+  if (fill) { c.fillStyle = fill; c.fill(); }
+  c.lineWidth = lw || 4; c.strokeStyle = INK; c.lineJoin = c.lineCap = "round"; c.stroke();
+}
+function ell(c, x, y, rx, ry, fill, rot, lw) {
+  c.beginPath(); c.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI * 2); shape(c, fill, lw);
+}
+function poly(c, pts, fill, lw) {
+  c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]));
+  c.closePath(); shape(c, fill, lw);
+}
+function rrect(c, x, y, w, h, r, fill, lw) {
+  c.beginPath(); c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r);
+  c.closePath(); shape(c, fill, lw);
+}
+function line(c, x1, y1, x2, y2, color, w) {
+  c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2);
+  c.lineCap = "round"; c.strokeStyle = color || INK; c.lineWidth = w || 4; c.stroke();
+}
+// Traço grosso com contorno (caules, pernas, trombas)
+function limb(c, pts, color, w) {
+  for (const [col, lw] of [[INK, w + 7], [color, w]]) {
+    c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+    if (pts.length === 3) c.quadraticCurveTo(pts[1][0], pts[1][1], pts[2][0], pts[2][1]);
+    else c.lineTo(pts[1][0], pts[1][1]);
+    c.lineCap = "round"; c.strokeStyle = col; c.lineWidth = lw; c.stroke();
+  }
+}
+
+/* ---------- Evaristo (pés em 0,0; olhando para a direita) ---------- */
+const FUR = "#38373f", FUR2 = "#1d1c22";
+function drawDog(c, x, y, o) {
+  const dir = o.dir || 1, t = o.time || 0;
+  const walk = o.walking ? Math.sin(t * 14) : 0;
+  const bob = o.walking ? Math.abs(Math.cos(t * 14)) * 3 : Math.sin(t * 3);
+  c.save(); c.translate(x, y); c.scale(dir * (o.scale || 1), o.scale || 1);
+
+  // rabo enroladinho
+  c.beginPath(); c.arc(-40, -52 - bob, 12, Math.PI * .2, Math.PI * 1.85);
+  c.lineCap = "round"; c.strokeStyle = INK; c.lineWidth = 15; c.stroke();
+  c.strokeStyle = FUR; c.lineWidth = 8; c.stroke();
+  // patas de trás
+  const air = o.air ? 8 : 0;
+  limb(c, [[-24, -24], [-28 - walk * 10 - air, -7]], FUR2, 12);
+  limb(c, [[14, -24], [12 + walk * 10 + air, -7]], FUR2, 12);
+  // corpo
+  ell(c, -6, -36 - bob, 38, 25, FUR);
+  // mochila marrom
+  rrect(c, -38, -74 - bob, 34, 32, 10, "#8b5a2b");
+  rrect(c, -33, -62 - bob, 24, 16, 6, "#a8713a", 3);
+  line(c, -10, -68 - bob, 6, -36 - bob, "#5e3a18", 6);
+  // patas da frente
+  limb(c, [[-12, -22], [-12 + walk * 10 - air, -7]], FUR, 12);
+  limb(c, [[24, -24], [26 - walk * 10 + air, -7]], FUR, 12);
+  // cabeça
+  const hy = -68 - bob;
+  ell(c, 24, hy, 29, 27, FUR);
+  // lenço amarelo
+  poly(c, [[2, hy + 18], [46, hy + 18], [28, hy + 45]], "#ffd21f");
+  rrect(c, 2, hy + 14, 44, 9, 4, "#ffd21f", 3);
+  // orelhas
+  const flap = o.air ? -6 : walk * 3;
+  poly(c, [[3, hy - 20], [-10, hy - 8 + flap], [2, hy + 3 + flap], [13, hy - 22]], FUR2);
+  poly(c, [[38, hy - 23], [55, hy - 16 + flap], [50, hy - 1 + flap], [46, hy - 16]], FUR2);
+  // rugas
+  c.beginPath(); c.arc(30, hy - 12, 9, Math.PI * 1.15, Math.PI * 1.85);
+  c.strokeStyle = "#6d6b78"; c.lineWidth = 3; c.stroke();
+  // focinho
+  ell(c, 36, hy + 9, 17, 12, FUR2, 0, 3);
+  // olhos
+  const blink = !o.dizzy && (t % 3.5) > 3.36;
+  for (const ex of [18, 43]) {
+    if (blink) line(c, ex - 6, hy - 4, ex + 6, hy - 4, "#fff", 3);
+    else if (o.dizzy) {
+      ell(c, ex, hy - 4, 7.5, 7.5, "#fff", 0, 2.5);
+      line(c, ex - 3, hy - 7, ex + 3, hy - 1, INK, 2.5); line(c, ex + 3, hy - 7, ex - 3, hy - 1, INK, 2.5);
+    } else {
+      ell(c, ex, hy - 4, 7.5, 8.5, "#fff", 0, 2.5);
+      c.fillStyle = "#3a1f0d"; c.beginPath(); c.arc(ex + 1.5, hy - 3, 5, 0, 7); c.fill();
+      c.fillStyle = "#fff"; c.beginPath(); c.arc(ex + 3, hy - 6, 2, 0, 7); c.fill();
+    }
+  }
+  // língua, nariz e boca
+  if (!o.dizzy) { ell(c, 37, hy + 20, 6, 7, "#ff7d93", 0, 2.5); }
+  ell(c, 37, hy + 4, 7, 5, "#0c0b0f", 0, 2);
+  c.beginPath(); c.moveTo(28, hy + 15); c.quadraticCurveTo(33, hy + 18, 37, hy + 11);
+  c.quadraticCurveTo(41, hy + 18, 47, hy + 14);
+  c.strokeStyle = "#0c0b0f"; c.lineWidth = 2.5; c.stroke();
+  c.restore();
+
+  if (o.dizzy) for (let i = 0; i < 3; i++) {
+    const a = t * 6 + i * 2.1;
+    star(c, x + dir * 24 + Math.cos(a) * 30, y - 108 + Math.sin(a) * 8, 8, "#ffe14d");
+  }
+}
+function star(c, x, y, r, fill) {
+  const pts = [];
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r;
+    pts.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr]);
+  }
+  poly(c, pts, fill, 2.5);
+}
+function drawBone(c, x, y, rot, s) {
+  c.save(); c.translate(x, y); c.rotate(rot); c.scale(s || 1, s || 1);
+  const parts = [[-16, -7], [-16, 7], [16, -7], [16, 7]];
+  for (const [px, py] of parts) ell(c, px, py, 9, 9, null, 0, 7);
+  rrect(c, -16, -6, 32, 12, 2, null, 7);
+  c.fillStyle = "#fffaf0";
+  for (const [px, py] of parts) { c.beginPath(); c.arc(px, py, 9, 0, 7); c.fill(); }
+  c.fillRect(-16, -6, 32, 12);
+  c.restore();
+}
+
+/* ---------- Cenários (base no chão = 0,0) ---------- */
+function coqueiro(c, x, y, s) {
+  c.save(); c.translate(x, y); c.scale(s, s);
+  limb(c, [[0, 0], [30, -90], [10, -190]], "#b07a43", 20);
+  for (let i = 1; i < 6; i++) line(c, 4 + Math.sin(i / 6 * 3.14) * 15, -i * 30, 22 + Math.sin(i / 6 * 3.14) * 12, -i * 30 - 3, "#7a4f27", 3);
+  for (const [dx, dy] of [[-90, 20], [-70, -40], [0, -60], [75, -35], [90, 25]]) {
+    c.beginPath(); c.moveTo(10, -190);
+    c.quadraticCurveTo(10 + dx * .5, -215 + dy, 10 + dx, -190 + dy);
+    c.quadraticCurveTo(10 + dx * .5, -185 + dy * .4, 10, -190);
+    shape(c, "#2fa84f");
+  }
+  ell(c, 0, -180, 11, 12, "#8b5a2b"); ell(c, 20, -178, 11, 12, "#8b5a2b");
+  c.restore();
+}
+function berimbau(c, x, y) {
+  limb(c, [[x, y - 4], [x + 55, y - 75], [x + 8, y - 160]], "#c08a4a", 8);
+  line(c, x, y - 4, x + 8, y - 160, INK, 2.5);
+  ell(c, x + 16, y - 36, 20, 19, "#e8a33d");
+  ell(c, x + 6, y - 36, 6, 13, "#7a4f27", 0, 3);
+  rrect(c, x - 32, y - 22, 18, 22, 5, "#d9482f");   // caxixi
+  line(c, x - 28, y - 22, x - 23, y - 36); line(c, x - 18, y - 22, x - 23, y - 36);
+}
+function embondeiro(c, x, y, s) {
+  c.save(); c.translate(x, y); c.scale(s, s);
+  for (const [a, b] of [[-75, -215], [-35, -240], [15, -250], [55, -230], [80, -200]]) limb(c, [[a * .2, -150], [a, b]], "#a5714c", 11);
+  c.beginPath(); c.moveTo(-55, 0);
+  c.bezierCurveTo(-30, -40, -55, -110, -30, -165);
+  c.lineTo(30, -165);
+  c.bezierCurveTo(55, -110, 30, -40, 55, 0); c.closePath(); shape(c, "#a5714c");
+  line(c, -15, -30, -20, -120, "#7b4f31", 4); line(c, 14, -45, 18, -135, "#7b4f31", 4);
+  for (const [a, b] of [[-80, -220], [-38, -248], [15, -256], [58, -236], [85, -204]]) ell(c, a, b, 26, 18, "#5c9e3f");
+  c.restore();
+}
+function elefante(c, x, y, t) {
+  const G = "#a9b2bd";
+  for (const dx of [-55, -22, 18, 50]) rrect(c, x + dx, y - 48, 24, 48, 8, G);
+  line(c, x - 66, y - 90, x - 80, y - 52, INK, 5);
+  ell(c, x - 5, y - 80, 72, 48, G);
+  ell(c, x + 62, y - 100, 36, 36, G);
+  limb(c, [[x + 85, y - 92], [x + 122, y - 70], [x + 108 + Math.sin(t * 2) * 8, y - 30]], G, 17);
+  poly(c, [[x + 82, y - 76], [x + 104, y - 62], [x + 90, y - 68]], "#fff", 3);
+  ell(c, x + 45, y - 95, 23, 32, "#c3cbd4", -.2);
+  ell(c, x + 76, y - 110, 4.5, 5, INK, 0, 1);
+}
+function piramide(c, x, y, w, h) {
+  poly(c, [[x - w / 2, y], [x, y - h], [x + w / 2, y]], "#e9b557");
+  poly(c, [[x, y - h], [x + w / 2, y], [x + w * .12, y]], "#c8923a");
+  for (let i = 1; i < 5; i++) {
+    const k = i / 5;
+    line(c, x - w / 2 * (1 - k), y - h * k, x + w * .12 * (1 - k), y - h * k, "#a87a2e", 3);
+  }
+}
+function camelo(c, x, y, t) {
+  const B = "#c98a4b";
+  for (const dx of [-45, -28, 22, 40]) limb(c, [[x + dx, y - 70], [x + dx + 3, y - 5]], B, 10);
+  ell(c, x - 22, y - 108, 24, 28, B); ell(c, x + 18, y - 108, 24, 28, B);
+  ell(c, x, y - 80, 58, 30, B);
+  limb(c, [[x + 45, y - 85], [x + 78, y - 80], [x + 76, y - 140]], B, 18);
+  ell(c, x + 90, y - 146, 23, 14, B);
+  poly(c, [[x + 72, y - 156], [x + 70, y - 172], [x + 82, y - 158]], B, 3);
+  ell(c, x + 88, y - 151, 3.5, t % 4 > 3.8 ? 1 : 4, INK, 0, 1);
+  rrect(c, x - 24, y - 104, 40, 30, 6, "#d9482f", 3);
+}
+function cerejeira(c, x, y, s) {
+  c.save(); c.translate(x, y); c.scale(s, s);
+  limb(c, [[0, 0], [-12, -60], [4, -120]], "#7a4a32", 24);
+  limb(c, [[0, -80], [-55, -130]], "#7a4a32", 12);
+  limb(c, [[2, -95], [55, -140]], "#7a4a32", 12);
+  for (const [a, b, r] of [[-65, -145, 42], [62, -150, 45], [-30, -185, 46], [30, -190, 48], [0, -145, 40]]) ell(c, a, b, r, r * .82, "#ffb3cd");
+  c.fillStyle = "#fff";
+  for (const [a, b] of [[-70, -150], [-35, -200], [20, -205], [60, -160], [5, -150], [40, -175]]) { c.beginPath(); c.arc(a, b, 6, 0, 7); c.fill(); }
+  c.restore();
+}
+function torii(c, x, y) {
+  const R = "#e0452f";
+  rrect(c, x - 62, y - 150, 16, 150, 4, R); rrect(c, x + 46, y - 150, 16, 150, 4, R);
+  rrect(c, x - 70, y - 122, 140, 13, 4, R);
+  poly(c, [[x - 92, y - 172], [x, y - 160], [x + 92, y - 172], [x + 84, y - 148], [x - 84, y - 148]], R);
+}
+function foguete(c, x, y) {
+  poly(c, [[x - 30, y - 60], [x - 55, y - 8], [x - 25, y - 25]], "#e0452f");
+  poly(c, [[x + 30, y - 60], [x + 55, y - 8], [x + 25, y - 25]], "#e0452f");
+  c.beginPath(); c.moveTo(x - 30, y - 25); c.quadraticCurveTo(x - 45, y - 115, x, y - 170);
+  c.quadraticCurveTo(x + 45, y - 115, x + 30, y - 25); c.closePath(); shape(c, "#f3f3f8");
+  ell(c, x, y - 100, 17, 17, "#6fd0ff");
+}
+function cloud(c, x, y, s) {
+  c.save(); c.translate(x, y); c.scale(s, s);
+  c.beginPath(); c.moveTo(-60, 20);
+  c.bezierCurveTo(-95, 15, -75, -25, -40, -15);
+  c.bezierCurveTo(-35, -55, 30, -55, 35, -20);
+  c.bezierCurveTo(75, -35, 95, 20, 55, 20);
+  c.closePath(); shape(c, "#fff");
+  c.restore();
+}
+
+/* Camada distante (p = posição na tela com paralaxe) */
+function farLayer(c, i, cam, VW, G, t) {
+  const px = x => x - cam * .3;
+  if (i === 4) { // Lua
+    c.fillStyle = "#fff";
+    for (let k = 0; k < 70; k++) {
+      const sx = (k * 197) % VW, sy = (k * 131) % Math.max(100, G - 90);
+      c.globalAlpha = .5 + .5 * Math.sin(t * 2 + k); c.fillRect(sx, sy, 3, 3);
+    }
+    c.globalAlpha = 1;
+    const ex = VW * .75 - cam * .05, ey = Math.max(90, G - 320);
+    ell(c, ex, ey, 55, 55, "#3b9ae8");
+    ell(c, ex - 18, ey - 12, 22, 16, "#4cbb5a", .5, 3); ell(c, ex + 20, ey + 20, 16, 22, "#4cbb5a", -.4, 3);
+    for (let k = 0; k < 8; k++) ell(c, px(k * 240 + 60), G + 10, 150, 45 + (k % 3) * 18, "#77778c");
+    return;
+  }
+  ell(c, VW - 90, 80, 42, 42, "#ffe14d");
+  for (let k = 0; k < 6; k++) cloud(c, ((k * 310 + t * 8 - cam * .15) % (VW + 500) + VW + 500) % (VW + 500) - 150, 70 + (k % 3) * 55, .6 + (k % 2) * .25);
+  if (i === 0) {
+    c.fillStyle = "#2e9fd8"; c.fillRect(0, G - 75, VW, 75); line(c, 0, G - 75, VW, G - 75);
+    for (let k = 0; k < 3; k++) {
+      const x = px(k * 620 + 250);
+      c.beginPath(); c.moveTo(x - 190, G); c.quadraticCurveTo(x - 100, G - 90, x - 45, G - 110);
+      c.bezierCurveTo(x - 30, G - 290, x + 60, G - 280, x + 75, G - 60);
+      c.lineTo(x + 130, G); c.closePath(); shape(c, "#4a9d63");
+    }
+  } else if (i === 1) {
+    for (let k = 0; k < 7; k++) ell(c, px(k * 270 + 50), G + 20, 190, 80 + (k % 2) * 35, "#c9a24a");
+  } else if (i === 2) {
+    for (let k = 0; k < 3; k++) { const x = px(k * 560 + 230); piramide(c, x, G, 300, 200); piramide(c, x + 170, G, 190, 125); }
+  } else if (i === 3) {
+    for (let k = 0; k < 2; k++) {
+      const x = px(k * 900 + 380);
+      poly(c, [[x - 320, G], [x - 45, G - 275], [x + 45, G - 275], [x + 320, G]], "#7d8fd1");
+      poly(c, [[x - 115, G - 205], [x - 45, G - 275], [x + 45, G - 275], [x + 115, G - 205], [x + 70, G - 220], [x + 35, G - 195], [x, G - 222], [x - 40, G - 198], [x - 75, G - 222]], "#fff");
+    }
+  }
+}
+/* Camada próxima (coordenadas do mundo) */
+function nearLayer(c, i, G, t) {
+  if (i === 0) {
+    [90, 880, 1500, 2150, 2540].forEach((x, k) => coqueiro(c, x, G, k % 2 ? .85 : 1.05));
+    berimbau(c, 280, G); berimbau(c, 1780, G);
+  } else if (i === 1) {
+    [200, 1180, 2250].forEach(x => embondeiro(c, x, G, 1));
+    elefante(c, 700, G, t); elefante(c, 1900, G, t + 2);
+  } else if (i === 2) {
+    camelo(c, 240, G, t); camelo(c, 1450, G, t + 1); camelo(c, 2240, G, t + 2);
+    piramide(c, 1000, G, 190, 125);
+  } else if (i === 3) {
+    [160, 920, 1400, 1900, 2500].forEach((x, k) => cerejeira(c, x, G, k % 2 ? .85 : 1));
+    torii(c, 620, G); torii(c, 2220, G);
+  } else {
+    foguete(c, 160, G); foguete(c, 2540, G);
+    for (const x of [1000, 1950]) { // bandeirinha
+      line(c, x, G, x, G - 110, INK, 6);
+      poly(c, [[x, G - 110], [x + 62, G - 100 + Math.sin(t) * 2], [x + 58, G - 68], [x, G - 74]], "#ffd21f");
+      star(c, x + 30, G - 90, 10, "#fff");
+    }
+  }
+}
+function drawObstacle(c, type, x, G, i) {
+  if (type === "stone") {
+    const col = i === 4 ? "#8d8da3" : "#9b9b93";
+    c.beginPath(); c.moveTo(x - 32, G + 3); c.quadraticCurveTo(x - 32, G - 30, x - 6, G - 33);
+    c.quadraticCurveTo(x + 24, G - 36, x + 33, G + 3); c.closePath(); shape(c, col);
+    line(c, x - 14, G - 22, x - 2, G - 25, "#fff", 4);
+  } else if (type === "puddle") {
+    ell(c, x, G + 6, 48, 11, "#4fb8f0");
+    line(c, x - 24, G + 3, x - 4, G + 3, "#fff", 3); line(c, x + 12, G + 9, x + 26, G + 9, "#fff", 3);
+  } else {
+    ell(c, x, G + 6, 50, 13, "#8d8da3"); ell(c, x, G + 8, 32, 7, "#5e5e74", 0, 3);
+  }
+}
+
+/* ---------- Tela e controles ---------- */
+const cv = document.getElementById("game"), ctx = cv.getContext("2d");
+const $ = id => document.getElementById(id);
+let VW = 960, VH = 540, scale = 1, ground = 450;
+
+function resize() {
+  const r = cv.parentElement.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  const aspect = r.width / r.height;
+  VH = 540; VW = VH * aspect;
+  if (VW < 560) { VW = 560; VH = VW / aspect; }
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  scale = cv.width / VW;
+  const cssScale = r.width / VW;
+  const reserve = ($("controls").offsetHeight + 8) / cssScale;
+  ground = VH - Math.max(90, reserve);
+}
+// celular e tablet: tela de toque; computador: mouse e teclado
+function device() {
+  if (!matchMedia("(pointer: coarse)").matches) return "desktop";
+  return Math.min(innerWidth, innerHeight) >= 600 ? "tablet" : "phone";
+}
+function setupLayout() {
+  const d = device();
+  document.body.className = d;
+  $("howTo").textContent = d === "desktop"
+    ? "Jogue pelo teclado ou clique nos botões:"
+    : "Toque em ⬅ ➡ para andar e em PULAR para pular.";
+  resize();
+}
+addEventListener("resize", setupLayout);
+if (window.ResizeObserver) new ResizeObserver(resize).observe($("stage"));
+
+const input = { left: false, right: false, jump: false };
+let playing = false;
+
+const KEYS = { ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right", Space: "jump", ArrowUp: "jump", KeyW: "jump" };
+const BUTTONS = { left: "btnLeft", right: "btnRight", jump: "btnJump" };
+
+addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === "INPUT") return;
+  if (e.code === "KeyM") { if (!e.repeat) toggleSound(); return; }
+  if (!playing) { // Enter avança as telas
+    if ((e.code === "Enter" || e.code === "NumpadEnter") && !e.repeat && e.target.tagName !== "BUTTON") {
+      const b = document.querySelector(".screen.show button.big");
+      if (b) { e.preventDefault(); b.click(); }
+    }
+    return;
+  }
+  const k = KEYS[e.code];
+  if (!k) return;
+  e.preventDefault();
+  if (k !== "jump") input[k] = true;
+  else if (!e.repeat) input.jump = true;
+  $(BUTTONS[k]).classList.add("on");
+});
+addEventListener("keyup", e => {
+  const k = KEYS[e.code];
+  if (!k) return;
+  if (k !== "jump") input[k] = false;
+  $(BUTTONS[k]).classList.remove("on");
+  if (e.code === "Space" && playing) e.preventDefault();
+});
+function releaseAll() {
+  input.left = input.right = input.jump = false;
+  document.querySelectorAll("#controls button").forEach(b => b.classList.remove("on"));
+}
+addEventListener("blur", releaseAll);
+
+function hold(id, key) {
+  const b = $(id);
+  b.addEventListener("pointerdown", e => {
+    e.preventDefault(); initAudio(); b.classList.add("on");
+    try { b.setPointerCapture(e.pointerId); } catch (err) {}
+    if (playing) input[key] = true;
+  });
+  const up = () => { b.classList.remove("on"); if (key !== "jump") input[key] = false; };
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(n => b.addEventListener(n, up));
+  b.addEventListener("contextmenu", e => e.preventDefault());
+}
+hold("btnLeft", "left"); hold("btnRight", "right"); hold("btnJump", "jump");
+
+function toggleSound() {
+  soundOn = !soundOn; initAudio();
+  $("soundLabel").textContent = soundOn ? "🔊 Som" : "🔇 Mudo";
+}
+$("soundBtn").addEventListener("click", () => { toggleSound(); $("soundBtn").blur(); });
+
+/* ---------- Jogo ---------- */
+let level = 0, time = 0, cam = 0, tipTime = 0, winDelay = 0;
+let dog, bones, obstacles, sparks = [];
+
+function showTip(text, secs) {
+  $("tip").textContent = text; $("tip").style.opacity = 1; tipTime = secs;
+}
+function updateHud() {
+  const got = bones.filter(b => b.got).length;
+  $("hudBones").textContent = "🦴 " + got + "/5";
+  $("hudPlace").textContent = LEVELS[level].name + " • fase " + (level + 1) + " de 5";
+}
+function loadLevel(n) {
+  level = n;
+  const L = LEVELS[n];
+  dog = { x: 120, h: 0, vh: 0, dir: 1, stun: 0, safe: 0, walking: false };
+  bones = L.bones.map(([x, h]) => ({ x, h, got: false }));
+  obstacles = L.obstacles.map(([x, type]) => ({ x, type }));
+  sparks = []; cam = 0; winDelay = 0;
+  releaseAll(); updateHud();
+}
+function startLevel(n) {
+  loadLevel(n); closeScreens(); playing = true;
+  showTip(n === 4 ? "Na Lua o pulo é bem alto!" : LEVELS[n].name + ": pegue 5 ossinhos!", 3.5);
+}
+
+function update(dt) {
+  time += dt;
+  if (tipTime > 0 && (tipTime -= dt) <= 0) $("tip").style.opacity = 0;
+  sparks = sparks.filter(s => (s.life -= dt) > 0);
+  for (const s of sparks) { s.x += s.vx * dt; s.h += s.vh * dt; s.vh -= 500 * dt; }
+  if (!playing) return;
+
+  const L = LEVELS[level];
+  dog.safe = Math.max(0, dog.safe - dt);
+  let move = 0;
+  if (dog.stun > 0) { dog.stun -= dt; input.jump = false; }
+  else {
+    move = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+    if (input.jump && dog.h === 0) { dog.vh = L.jump; sfx.jump(); }
+    input.jump = false;
+  }
+  if (move) dog.dir = move;
+  dog.walking = move !== 0 && dog.h === 0;
+  dog.x = Math.min(WORLD - 60, Math.max(60, dog.x + move * 260 * dt));
+  if (dog.h > 0 || dog.vh > 0) {
+    dog.vh -= L.gravity * dt; dog.h += dog.vh * dt;
+    if (dog.h <= 0) { dog.h = 0; dog.vh = 0; }
+  }
+
+  // obstáculos: só param o Evaristo por um instante
+  if (dog.safe === 0 && dog.h < 22) for (const o of obstacles) {
+    if (Math.abs(dog.x - o.x) < 46) {
+      dog.stun = .7; dog.safe = 2.2; sfx.bump();
+      showTip(o.type === "puddle" ? "Splash! Uma poça!" : o.type === "crater" ? "Opa! Uma cratera!" : "Ops! Uma pedra!", 1.2);
+      if (o.type === "puddle") burst(o.x, 10, "#4fb8f0");
+      break;
+    }
+  }
+
+  for (const b of bones) {
+    if (b.got) continue;
+    const dx = b.x - (dog.x + dog.dir * 8), dh = b.h - (dog.h + 48);
+    if (Math.abs(dx) < 55 && Math.abs(dh) < 60) {
+      b.got = true; sfx.bone(); burst(b.x, b.h, "#ffe14d"); updateHud();
+      if (bones.every(k => k.got)) { winDelay = .9; showTip("Você conseguiu! 🎉", 1); sfx.stamp(); }
+    }
+  }
+  if (winDelay > 0 && (winDelay -= dt) <= 0) finishLevel();
+
+  const target = Math.min(Math.max(0, dog.x - VW * (dog.dir > 0 ? .38 : .62)), Math.max(0, WORLD - VW));
+  cam += (target - cam) * Math.min(1, dt * 4);
+}
+function burst(x, h, color) {
+  for (let i = 0; i < 10; i++) {
+    const a = i / 10 * Math.PI * 2;
+    sparks.push({ x, h, vx: Math.cos(a) * 160, vh: Math.sin(a) * 160 + 90, life: .7, color });
+  }
+}
+
+function render() {
+  const L = LEVELS[level], c = ctx, G = ground;
+  c.setTransform(scale, 0, 0, scale, 0, 0);
+  const sky = c.createLinearGradient(0, 0, 0, G);
+  sky.addColorStop(0, L.sky[0]); sky.addColorStop(1, L.sky[1]);
+  c.fillStyle = sky; c.fillRect(0, 0, VW, VH);
+  farLayer(c, level, cam, VW, G, time);
+
+  c.fillStyle = L.ground; c.fillRect(0, G, VW, VH - G);
+  c.fillStyle = L.edge; c.fillRect(0, G, VW, 16);
+  line(c, 0, G, VW, G, INK, 5); line(c, 0, G + 16, VW, G + 16, INK, 3);
+
+  c.save(); c.translate(-cam, 0);
+  nearLayer(c, level, G, time);
+  for (let x = 40; x < WORLD; x += 130) ell(c, x + (x % 3) * 20, G + 40 + (x % 5) * 8, 7, 4, L.edge, 0, 2);
+  for (const o of obstacles) drawObstacle(c, o.type, o.x, G, level);
+  for (const b of bones) if (!b.got) {
+    const by = G - b.h + Math.sin(time * 4 + b.x) * 5;
+    c.fillStyle = "rgba(255,240,120,.5)"; c.beginPath(); c.arc(b.x, by, 32 + Math.sin(time * 5) * 3, 0, 7); c.fill();
+    drawBone(c, b.x, by, -.4);
+  }
+  // sombra
+  c.fillStyle = "rgba(0,0,0,.22)"; c.beginPath();
+  c.ellipse(dog.x, G + 2, Math.max(18, 44 - dog.h * .09), 7, 0, 0, 7); c.fill();
+  drawDog(c, dog.x, G - dog.h + 2, { dir: dog.dir, time, walking: dog.walking, air: dog.h > 0, dizzy: dog.stun > 0 });
+  for (const s of sparks) star(c, s.x, G - s.h, 8, s.color);
+  if (level === 3) for (let k = 0; k < 26; k++) { // pétalas
+    const x = cam + (k * 173 + time * 30) % VW, y = (k * 97 + time * 45) % G;
+    ell(c, x, y, 6, 3.5, "#ff9fc0", time * 2 + k, 1);
+  }
+  c.restore();
+
+  // setas apontando para ossinhos fora da tela
+  if (playing) {
+    const left = bones.some(b => !b.got && b.x < cam - 10), right = bones.some(b => !b.got && b.x > cam + VW + 10);
+    const ay = Math.max(110, G - 230), w = Math.sin(time * 6) * 5;
+    if (left) { drawBone(c, 66 + w, ay, 0, .8); poly(c, [[14 + w, ay], [36 + w, ay - 16], [36 + w, ay + 16]], "#ffd21f"); }
+    if (right) { drawBone(c, VW - 66 - w, ay, 0, .8); poly(c, [[VW - 14 - w, ay], [VW - 36 - w, ay - 16], [VW - 36 - w, ay + 16]], "#ffd21f"); }
+  }
+}
+
+/* ---------- Carimbos, telas e certificado ---------- */
+function stampIcon(c, i) {
+  if (i === 0) coqueiro(c, -5, 36, .3);
+  else if (i === 1) embondeiro(c, 0, 36, .27);
+  else if (i === 2) piramide(c, 0, 28, 80, 56);
+  else if (i === 3) cerejeira(c, 0, 34, .3);
+  else { c.save(); c.scale(.42, .42); foguete(c, 0, 90); c.restore(); }
+}
+function drawStamp(c, i, x, y, r, earned) {
+  const L = LEVELS[i];
+  c.save(); c.translate(x, y); c.rotate([-.12, .1, -.06, .13, -.09][i]);
+  c.beginPath(); c.arc(0, 0, r, 0, 7); c.fillStyle = earned ? "#fff" : "#eee6d0"; c.fill();
+  c.lineWidth = r * .1; c.strokeStyle = earned ? L.color : "#b9ae93";
+  c.setLineDash(earned ? [] : [8, 7]); c.stroke(); c.setLineDash([]);
+  c.textAlign = "center"; c.textBaseline = "middle";
+  if (earned) {
+    c.beginPath(); c.arc(0, 0, r * .84, 0, 7); c.lineWidth = 2; c.stroke();
+    c.save(); c.scale(r / 100, r / 100); c.translate(0, -8); stampIcon(c, i); c.restore();
+    c.fillStyle = L.color; c.font = "bold " + Math.round(r * .26) + "px sans-serif";
+    c.fillText(L.name.toUpperCase(), 0, r * .6);
+  } else {
+    c.fillStyle = "#9b8f72"; c.font = "bold " + Math.round(r * .8) + "px sans-serif"; c.fillText("?", 0, 2);
+  }
+  c.restore();
+}
+function drawPassport(canvas, earned) {
+  const c = canvas.getContext("2d");
+  c.clearRect(0, 0, canvas.width, canvas.height);
+  for (let i = 0; i < 5; i++) drawStamp(c, i, 50 + i * 100, 50, 43, i < earned);
+}
+function closeScreens() {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("show"));
+  if (document.activeElement) document.activeElement.blur();
+}
+function openScreen(id) {
+  closeScreens(); playing = false; releaseAll();
+  $("tip").style.opacity = 0;
+  $(id).classList.add("show"); $(id).scrollTop = 0;
+}
+function finishLevel() {
+  const L = LEVELS[level];
+  openScreen("scrDone");
+  $("doneTitle").textContent = "Carimbo: " + L.name + "!";
+  $("doneFact").textContent = "Você sabia? " + L.fact;
+  $("nextLabel").textContent = level < 4 ? "Ir para " + ["", "Angola", "o Egito", "o Japão", "a Lua"][level + 1] + " ✈" : "Pegar meu certificado 🏅";
+  const s = $("stampArt").getContext("2d");
+  s.clearRect(0, 0, 260, 220);
+  drawStamp(s, level, 130, 110, 100, true);
+  drawPassport($("passArt"), level + 1);
+}
+
+$("btnStart").addEventListener("click", () => { initAudio(); startLevel(0); });
+$("btnNext").addEventListener("click", () => {
+  if (level < 4) startLevel(level + 1);
+  else { openScreen("scrName"); $("nameInput").focus(); }
+});
+$("nameForm").addEventListener("submit", e => {
+  e.preventDefault();
+  $("certName").textContent = $("nameInput").value.trim() || "Pequeno Explorador";
+  openScreen("scrCert");
+  const c = $("certDog").getContext("2d");
+  c.clearRect(0, 0, 300, 180);
+  drawDog(c, 135, 170, { scale: 1.5, time: 1 });
+  drawBone(c, 260, 140, -.4); star(c, 40, 50, 20, "#ffd21f"); star(c, 262, 45, 15, "#ffd21f");
+  drawPassport($("certStamps"), 5);
+  sfx.stamp();
+});
+$("btnAgain").addEventListener("click", () => {
+  $("nameInput").value = ""; $("certName").textContent = "";
+  loadLevel(0); openScreen("scrStart");
+});
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.033, Math.max(0, (now - last) / 1000)); last = now;
+  update(dt); render();
+  requestAnimationFrame(frame);
+}
+
+loadLevel(0);
+setupLayout();
+drawDog($("startArt").getContext("2d"), 135, 182, { scale: 1.6, time: 1 });
+drawBone($("startArt").getContext("2d"), 260, 150, -.4);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
