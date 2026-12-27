@@ -2,17 +2,25 @@
 
 # 🐶 Aventuras do Evaristo Pug
 
-**Versão 2** · [histórico das versões](versoes/VERSOES.md)
+**Versão 3** · [histórico das versões](versoes/VERSOES.md)
 
-![Menu com os dois jogos](docs/img/00-menu.jpg)
+![Menu com os cinco jogos](docs/img/00-menu.jpg)
 
 ## Contexto
 
-Jogos de navegador para crianças a partir de 10 anos, inspirados no Evaristo, um pug preto de verdade. São dois jogos, escolhidos em um menu: a **Volta ao Mundo**, em que ele viaja por Brasil, Angola, Egito, Japão e Lua juntando ossinhos, e o **Jogo da Memória**, pelas cidades visitadas. Nos dois a criança ganha carimbos no passaporte, aprende uma curiosidade sobre cada lugar e recebe o **Certificado de Pequeno Explorador** em PDF.
+Cinco jogos de navegador para crianças a partir de 10 anos, inspirados no Evaristo, um pug preto de verdade, e em uma viagem por Brasil, Angola, Egito, Japão e Lua. Cada jogo tem três níveis, carimbos ou nota de 1 a 5 ossos e, no final, o **Certificado de Pequeno Explorador** em PDF.
+
+| Jogo | O que fazer |
+|---|---|
+| ✈ **Volta ao Mundo** | Andar, pular, juntar ossinhos, passar pelo grandalhão e entrar na porta |
+| 🧠 **Jogo da Memória** | Achar os pares em cada cidade |
+| 🦴 **Chuva de Ossinhos** | Pegar os ossos e lanches que caem e cumprir as missões |
+| 🧩 **Quebra-cabeça** | Montar os cinco cenários da viagem |
+| ❓ **Quiz do Passaporte** | Responder sobre os lugares visitados |
 
 - **Tecnologias:** HTML, CSS, JavaScript, Canvas 2D e Web Audio. Um único arquivo, sem bibliotecas e sem imagens externas: todos os desenhos e sons são feitos no próprio código.
 - **Doação:** depois do certificado há um QR Code PIX. É opcional, sem valor fixo, e a tela avisa que é só com um adulto.
-- **Privacidade:** sem anúncios, compras no jogo ou cadastro. O ranking guarda só o apelido sorteado, o nível, as fases, os pontos e a data. O nome digitado no certificado fica só no aparelho e nunca é enviado.
+- **Privacidade:** sem anúncios, compras no jogo ou cadastro, e nada é enviado. O apelido, o nome do certificado e a lista de perguntas já feitas ficam só no aparelho.
 - **Instagram do Evaristo:** [@evaristo_pug](https://instagram.com/evaristo_pug)
 
 ## Teste online
@@ -21,71 +29,74 @@ Jogos de navegador para crianças a partir de 10 anos, inspirados no Evaristo, u
 
 ## Como usar
 
-Não precisa instalar nada: abra o link acima. Para jogar sem internet, baixe o `index.html` e dê dois cliques.
-
-### Primeira vez? Faça o treino
-
-Uma fase curtinha ensina, passo a passo, a andar, pular, pegar ossinhos e corações e passar pelo grandalhão. Não tira vidas, e dá para pular o treino quando quiser.
-
-![Fase de treino](docs/img/08-treino.jpg)
-
-### Ranking
-
-Cada criança recebe um apelido sorteado, como "Biscoito Roncador 27", e pode trocar. Ossinhos, fases concluídas e vidas que sobram valem pontos, mais nos níveis difíceis. O ranking mostra os 10 melhores de cada nível. É só para diversão: um jogo de navegador não impede alguém de falsificar pontos. O banco é o Supabase, que, como qualquer servidor, registra o endereço de internet de quem acessa. 
+Não precisa instalar nada: abra o link acima e escolha um jogo no menu. Para jogar sem internet, baixe o `index.html` e dê dois cliques.
 
 ### Jogo 1: Volta ao Mundo
 
-### 1. Escolha o nível e comece
-
-Fácil, Médio ou Difícil. Quanto mais difícil, maiores as fases, mais obstáculos e menos tempo de sono do grandalhão.
+Escolha um apelido (ou sorteie) e o nível. Na primeira vez, o **treino** ensina os comandos passo a passo.
 
 ![Tela inicial com os níveis](docs/img/01-inicio.jpg)
 
-### 2. Junte 5 ossinhos
+![Fase de treino](docs/img/08-treino.jpg)
 
-Ande, pule e desvie de pedras, poças e bichinhos. As setas amarelas mostram onde ainda há ossinhos.
+Junte os ossinhos da meta, que cresce a cada país. As setas amarelas mostram onde ainda há ossos.
+
+![Fase do Brasil](docs/img/02-brasil.jpg)
 
 | Comando | Teclado | Celular e tablet |
 |---|---|---|
-| Andar para a esquerda | ← ou A | botão ⬅ |
-| Andar para a direita | → ou D | botão ➡ |
-| Pular | Espaço, ↑ ou W | botão PULAR |
-| Atirar osso (com o superosso) | X | botão ATIRAR |
-| Ligar ou desligar o som | M | botão Som |
-| Fazer o treino | T | botão Treinar |
-| Começar e continuar | Enter | toque no botão da tela |
+| Andar | ← → ou A D | botões ⬅ ➡ |
+| Pular | Espaço, ↑ ou W | PULAR |
+| Atirar osso | S | ATIRAR |
+| Ligar ou desligar o som | M | Som |
+| Fazer o treino | T | Treinar |
+| Começar e continuar | Enter | toque no botão |
 
-O Evaristo tem **5 vidas**. Cada tropeço tira uma, e os corações pelo caminho devolvem. Sem vidas, a fase recomeça. Ossinhos, corações e obstáculos são sorteados a cada partida.
+Cada **lanche** dá 3 ossos para atirar nos obstáculos. O Evaristo tem 5 vidas, e os corações devolvem.
 
-Comendo o **superosso ⚡**, ele ganha 3 ossos para atirar em pedras, poças, crateras e bichinhos.
+![Lanche e botão de atirar](docs/img/09-lanches.jpg)
 
-![Superosso e botão de atirar](docs/img/09-superosso.jpg)
+No fim de cada lugar há um grandalhão. Espere ele dormir e pule, ou, com 5 lanches, atire 5 ossos nele.
 
-### 3. Passe pelo grandalhão
+![Jacaré Gigante](docs/img/03-grandalhao.jpg)
 
-No fim de cada lugar há um grandalhão. Espere aparecer **"PULE! 💤"** e pule por cima.
+Com a meta cumprida, entre na porta do lugar. Vidas, ossos e lanches vão junto para o próximo país.
 
-![Jacaré Gigante bloqueando o caminho](docs/img/03-grandalhao.jpg)
-
-### 4. Ganhe o carimbo
+![Porta aberta](docs/img/14-porta.jpg)
 
 ![Carimbo do passaporte e curiosidade](docs/img/04-carimbo.jpg)
 
-### 5. Vá até a Lua
-
-Lá a gravidade é baixa e o pulo vai muito mais alto.
+Na Lua a gravidade é baixa e o pulo vai muito mais alto.
 
 ![Fase da Lua](docs/img/05-lua.jpg)
 
-### 6. Baixe o certificado
-
-![Certificado de Pequeno Explorador](docs/img/06-certificado.jpg)
-
 ### Jogo 2: Memória
 
-Ache os pares em cada parada: Rio de Janeiro, Luanda, Cairo, Tóquio e a Lua. São 4, 6 ou 8 pares, conforme o nível, sempre em posições sorteadas. Este jogo não entra no ranking.
+São 4, 6 ou 8 pares por cidade, sempre embaralhados. Quanto menos erros, melhor a nota.
 
-![Jogo da memória no Rio de Janeiro](docs/img/10-memoria.jpg)
+![Jogo da memória](docs/img/10-memoria.jpg)
+
+### Jogo 3: Chuva de Ossinhos
+
+Pegue o que a missão pede e desvie das pedras. A nota considera quanto do que caiu foi pego.
+
+![Chuva de Ossinhos](docs/img/11-chuva.jpg)
+
+### Jogo 4: Quebra-cabeça
+
+Toque em duas peças para trocar. São 4, 9 ou 16 peças.
+
+![Quebra-cabeça](docs/img/12-quebra-cabeca.jpg)
+
+### Jogo 5: Quiz do Passaporte
+
+101 perguntas com 4 respostas. O jogo evita repetir as que já foram feitas no aparelho.
+
+![Quiz](docs/img/13-quiz.jpg)
+
+### Certificado
+
+![Certificado de Pequeno Explorador](docs/img/06-certificado.jpg)
 
 ### No celular
 
@@ -94,6 +105,7 @@ Ache os pares em cada parada: Rio de Janeiro, Luanda, Cairo, Tóquio e a Lua. S�
 ## Limites conhecidos
 
 - O progresso não é salvo: fechar ou recarregar a página reinicia o jogo.
+- A nota é de cada partida; não há ranking entre jogadores.
 - Testado no navegador do computador, com celular e tablet simulados.
 
 ## Desenvolvedor

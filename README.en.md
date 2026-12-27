@@ -2,17 +2,25 @@
 
 # 🐶 Evaristo Pug's Adventures
 
-**Version 2** · [version history](versoes/VERSOES.md) (in Portuguese)
+**Version 3** · [version history](versoes/VERSOES.md) (in Portuguese)
 
-![Menu with the two games](docs/img/00-menu.jpg)
+![Menu with the five games](docs/img/00-menu.jpg)
 
 ## Context
 
-Browser games for children aged 10 and up, inspired by Evaristo, a real black pug. A menu offers two games: **Around the World**, where he travels through Brazil, Angola, Egypt, Japan and the Moon collecting bones, and a **Memory Game** through the cities he visited. In both, the child earns passport stamps, learns a fun fact about each place and gets a **Little Explorer Certificate** as a PDF. The games are in Brazilian Portuguese.
+Five browser games for children aged 10 and up, inspired by Evaristo, a real black pug, and a trip through Brazil, Angola, Egypt, Japan and the Moon. Each game has three levels, stamps or a 1 to 5 bone rating and, at the end, a **Little Explorer Certificate** as a PDF. The games are in Brazilian Portuguese.
+
+| Game | What to do |
+|---|---|
+| ✈ **Around the World** | Walk, jump, collect bones, get past the guardian and enter the door |
+| 🧠 **Memory Game** | Find the pairs in each city |
+| 🦴 **Bone Rain** | Catch the falling bones and snacks to complete missions |
+| 🧩 **Jigsaw** | Rebuild the five trip sceneries |
+| ❓ **Passport Quiz** | Answer questions about the places |
 
 - **Technologies:** HTML, CSS, JavaScript, Canvas 2D and Web Audio. A single file, no libraries and no external images: every drawing and sound is made in code.
 - **Donation:** a PIX QR code (Brazilian instant payment) appears after the certificate. It is optional, has no fixed amount, and the screen says it needs an adult.
-- **Privacy:** no ads, in-game purchases or sign-up. The ranking stores only the random nickname, level, stages, points and date. The name typed on the certificate stays on the device and is never sent.
+- **Privacy:** no ads, in-game purchases or sign-up, and nothing is sent anywhere. The nickname, certificate name and list of asked questions stay on the device.
 - **Evaristo's Instagram:** [@evaristo_pug](https://instagram.com/evaristo_pug)
 
 ## Try it online
@@ -21,71 +29,74 @@ Browser games for children aged 10 and up, inspired by Evaristo, a real black pu
 
 ## How to use
 
-Nothing to install: open the link above. To play offline, download `index.html` and double-click it.
-
-### First time? Play the tutorial
-
-A short stage teaches, step by step, how to walk, jump, collect bones and hearts and get past the guardian. You lose no lives, and you can skip it at any time.
-
-![Tutorial stage](docs/img/08-treino.jpg)
-
-### Ranking
-
-Each child gets a random nickname (in Portuguese) and can change it. Bones, completed stages and remaining lives are worth points, more on harder levels. The ranking shows the top 10 of each level. It is just for fun: a browser game cannot stop someone from faking points. The database is Supabase, which, like any server, logs visitors' IP addresses.
+Nothing to install: open the link above and pick a game in the menu. To play offline, download `index.html` and double-click it.
 
 ### Game 1: Around the World
 
-### 1. Pick a level and start
-
-Fácil (easy), Médio (medium) or Difícil (hard). Harder levels have longer stages, more obstacles and a guardian that sleeps for less time.
+Pick a nickname (or draw one) and a level. The first time, the **tutorial** teaches the controls step by step.
 
 ![Start screen with the levels](docs/img/01-inicio.jpg)
 
-### 2. Collect 5 bones
+![Tutorial stage](docs/img/08-treino.jpg)
 
-Walk, jump and avoid rocks, puddles and little critters. Yellow arrows point to the remaining bones.
+Collect the target number of bones, which grows in each country. Yellow arrows point to the remaining ones.
+
+![Brazil stage](docs/img/02-brasil.jpg)
 
 | Action | Keyboard | Phone and tablet |
 |---|---|---|
-| Walk left | ← or A | ⬅ button |
-| Walk right | → or D | ➡ button |
+| Walk | ← → or A D | ⬅ ➡ buttons |
 | Jump | Space, ↑ or W | PULAR button |
-| Throw a bone (after a super bone) | X | ATIRAR button |
+| Throw a bone | S | ATIRAR button |
 | Sound on/off | M | Som button |
 | Play the tutorial | T | Treinar button |
-| Start and continue | Enter | tap the on-screen button |
+| Start and continue | Enter | tap the button |
 
-Evaristo has **5 lives**. Each bump costs one, and hearts along the way give it back. With no lives left, the stage restarts. Bones, hearts and obstacles are placed at random in every run.
+Each **snack** gives 3 bones to throw at obstacles. Evaristo has 5 lives, and hearts give them back.
 
-Eating the **super bone ⚡** gives him 3 bones to throw at rocks, puddles, craters and critters.
+![Snack and throw button](docs/img/09-lanches.jpg)
 
-![Super bone and throw button](docs/img/09-superosso.jpg)
+A big guardian waits at the end of each place. Wait for it to sleep and jump over, or, with 5 snacks, throw 5 bones at it.
 
-### 3. Get past the guardian
+![Giant alligator](docs/img/03-grandalhao.jpg)
 
-A big guardian waits at the end of each place. Wait for **"PULE! 💤"** (jump!) and leap over it.
+With the target met, walk into the door. Lives, bones and snacks travel to the next country.
 
-![Giant alligator blocking the way](docs/img/03-grandalhao.jpg)
-
-### 4. Earn the stamp
+![Open door](docs/img/14-porta.jpg)
 
 ![Passport stamp and fun fact](docs/img/04-carimbo.jpg)
 
-### 5. Fly to the Moon
-
-Gravity is low up there, so jumps go much higher.
+Gravity is low on the Moon, so jumps go much higher.
 
 ![Moon stage](docs/img/05-lua.jpg)
 
-### 6. Download the certificate
-
-![Little Explorer Certificate](docs/img/06-certificado.jpg)
-
 ### Game 2: Memory
 
-Find the pairs at each stop: Rio de Janeiro, Luanda, Cairo, Tokyo and the Moon. There are 4, 6 or 8 pairs depending on the level, always shuffled. This game is not part of the ranking.
+4, 6 or 8 pairs per city, always shuffled. Fewer mistakes mean a better rating.
 
-![Memory game in Rio de Janeiro](docs/img/10-memoria.jpg)
+![Memory game](docs/img/10-memoria.jpg)
+
+### Game 3: Bone Rain
+
+Catch what the mission asks for and dodge the rocks. The rating reflects how much of what fell you caught.
+
+![Bone Rain](docs/img/11-chuva.jpg)
+
+### Game 4: Jigsaw
+
+Tap two pieces to swap them. 4, 9 or 16 pieces.
+
+![Jigsaw](docs/img/12-quebra-cabeca.jpg)
+
+### Game 5: Passport Quiz
+
+101 questions with 4 answers each. The game avoids repeating questions already asked on the device.
+
+![Quiz](docs/img/13-quiz.jpg)
+
+### Certificate
+
+![Little Explorer Certificate](docs/img/06-certificado.jpg)
 
 ### On a phone
 
@@ -94,6 +105,7 @@ Find the pairs at each stop: Rio de Janeiro, Luanda, Cairo, Tokyo and the Moon. 
 ## Known limits
 
 - Progress is not saved: closing or reloading the page restarts the game.
+- Ratings are per run; there is no leaderboard between players.
 - Tested in a desktop browser, with simulated phone and tablet screens.
 
 ## Developer
