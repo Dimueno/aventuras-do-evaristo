@@ -2,7 +2,7 @@
 
 # 🐶 Aventuras do Evaristo Pug
 
-**Versão 3** · [histórico das versões](versoes/VERSOES.md)
+[Histórico do jogo](versoes/VERSOES.md)
 
 ![Menu com os cinco jogos](docs/img/00-menu.jpg)
 

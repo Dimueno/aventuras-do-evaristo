@@ -2,7 +2,7 @@
 
 # 🐶 Evaristo Pug's Adventures
 
-**Version 3** · [version history](versoes/VERSOES.md) (in Portuguese)
+[Game history](versoes/VERSOES.md) (in Portuguese)
 
 ![Menu with the five games](docs/img/00-menu.jpg)
 
