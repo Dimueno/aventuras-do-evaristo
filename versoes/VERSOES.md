@@ -45,6 +45,7 @@ Cada arquivo é o jogo completo daquela época: dê dois cliques para jogar.
 | 39 | `v39-quiz-perguntas.html` | Quiz com 101 perguntas, 4 respostas, sem repetir, e nota de 1 a 5 ossos |
 | 40 | `v40-quiz-mostra-certa.html` | Errando no quiz, marca o erro, mostra a certa e passa para a próxima |
 | 41 | `v41-versao-3-publicada.html` | Versão 3 publicada: cinco jogos, com notas e certificados |
+| 42 | `v42-rodape-sem-versao.html` | Rodapé sem o número da versão |
 
 Todas as datas: dezembro de 2026. O histórico detalhado do que foi publicado está em
 https://github.com/Dimueno/aventuras-do-evaristo/commits/main
